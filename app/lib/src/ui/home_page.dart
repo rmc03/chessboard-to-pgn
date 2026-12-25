@@ -616,7 +616,8 @@ class _CaptureHeader extends StatelessWidget {
     return Padding(
       padding: EdgeInsets.fromLTRB(
         flush ? Space.sm : 0,
-        first ? Space.xs : Space.md,
+        // the first one starts right under the app bar's rule: the row's own slack is margin enough
+        first ? 0 : Space.md,
         flush ? Space.xs : 0,
         Space.xs,
       ),
