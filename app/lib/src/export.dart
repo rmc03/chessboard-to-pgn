@@ -70,7 +70,8 @@ Uri lichessAnalysisUri(String fen) => Uri(
   ],
 );
 
-Future<bool> _launchExternally(Uri uri) =>
+/// Hands [uri] to the browser or the app that takes it.
+Future<bool> launchExternally(Uri uri) =>
     launchUrl(uri, mode: LaunchMode.externalApplication);
 
 /// Opens the position in the Lichess analysis board in the browser/app. Returns false (never throws) when
@@ -78,7 +79,7 @@ Future<bool> _launchExternally(Uri uri) =>
 /// [open] replaces the real launcher in tests.
 Future<bool> openInLichess(String fen, {OpenUriFn? open}) async {
   try {
-    return await (open ?? _launchExternally)(lichessAnalysisUri(fen));
+    return await (open ?? launchExternally)(lichessAnalysisUri(fen));
   } catch (_) {
     return false;
   }

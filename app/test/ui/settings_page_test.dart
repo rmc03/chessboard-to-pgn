@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:chessboard_pgn/main.dart';
 import 'package:chessboard_pgn/src/settings.dart';
+import 'package:chessboard_pgn/src/update.dart';
 import 'package:chessboard_pgn/src/ui/board.dart';
 import 'package:chessboard_pgn/src/ui/icons.dart';
 import 'package:chessboard_pgn/src/ui/licenses.dart';
@@ -21,6 +22,8 @@ final _root = GlobalKey();
 Future<(AppSettings, SharedPreferences)> _pump(
   WidgetTester tester, {
   Size size = const Size(412, 915),
+  FetchReleaseFn? fetchRelease,
+  Future<bool> Function(Uri)? openUri,
 }) async {
   SharedPreferences.setMockInitialValues({});
   final prefs = await SharedPreferences.getInstance();
@@ -36,7 +39,11 @@ Future<(AppSettings, SharedPreferences)> _pump(
       child: ChessPgnApp(
         settings: settings,
         catalog: catalog,
-        home: const SettingsPage(appVersion: '9.8.7'),
+        home: SettingsPage(
+          appVersion: '9.8.7',
+          fetchRelease: fetchRelease,
+          openUri: openUri,
+        ),
       ),
     ),
   );
@@ -158,7 +165,11 @@ void main() {
       expect(settings.inkId, 'azul');
       expect(checkIn('Azul'), findsOneWidget);
       for (final i in boardInks) {
-        expect(find.text(i.name), findsOneWidget, reason: 'five named swatches');
+        expect(
+          find.text(i.name),
+          findsOneWidget,
+          reason: 'five named swatches',
+        );
       }
       expect(find.byType(InkSample), findsNWidgets(5));
       await tester.tap(find.text('Rojo'));
@@ -179,10 +190,7 @@ void main() {
       );
       expect(checkIn('Rojo'), findsOneWidget);
       expect(checkIn('Azul'), findsNothing);
-      expect(
-        await _previewPixel(tester, 16),
-        boardInkById('rojo').lightSquare,
-      );
+      expect(await _previewPixel(tester, 16), boardInkById('rojo').lightSquare);
       // the key keeps its old name so choices made before are found
       expect(prefs.getString('settings.stoneId'), 'rojo');
     },
@@ -359,7 +367,11 @@ void main() {
         'Schibsted Grotesk',
         'Sofia Sans Condensed',
       ]) {
-        expect(byPackage[font], contains('SIL OPEN FONT LICENSE'), reason: font);
+        expect(
+          byPackage[font],
+          contains('SIL OPEN FONT LICENSE'),
+          reason: font,
+        );
       }
       expect(byPackage.containsKey('Barlow'), isFalse);
       expect(byPackage.containsKey('Archivo'), isFalse);
@@ -393,6 +405,67 @@ void main() {
     registerBundledLicenses();
     final all = await LicenseRegistry.licenses.toList();
     expect(all.any((e) => e.packages.contains('Piezas Merida')), isTrue);
+  });
+
+  group('Buscar actualizaciones', () {
+    Future<void> press(WidgetTester tester, String label) async {
+      await tester.scrollUntilVisible(
+        find.text(label),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.ensureVisible(find.text(label));
+      await tester.pump();
+      await tester.tap(find.text(label));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('does not touch the network until pressed', (tester) async {
+      var calls = 0;
+      await _pump(
+        tester,
+        fetchRelease: () async {
+          calls++;
+          return const Release('v9.8.7');
+        },
+      );
+      expect(calls, 0);
+      await press(tester, 'Buscar actualizaciones');
+      expect(calls, 1);
+      expect(find.text('Tienes la última versión.'), findsOneWidget);
+    });
+
+    testWidgets('offers the download of a newer version', (tester) async {
+      final opened = <Uri>[];
+      await _pump(
+        tester,
+        fetchRelease: () async => const Release('v10.0.0'),
+        openUri: (uri) async {
+          opened.add(uri);
+          return true;
+        },
+      );
+      await press(tester, 'Buscar actualizaciones');
+      expect(find.text('Hay una versión nueva: 10.0.0.'), findsOneWidget);
+      await press(tester, 'Descargar la versión 10.0.0');
+      expect(opened.single.path, endsWith('/releases/tag/v10.0.0'));
+    });
+
+    testWidgets('says when it cannot check, and can try again', (tester) async {
+      var online = false;
+      await _pump(
+        tester,
+        fetchRelease: () async {
+          if (!online) throw const SocketException('offline');
+          return const Release('v9.8.7');
+        },
+      );
+      await press(tester, 'Buscar actualizaciones');
+      expect(find.textContaining('No se pudo comprobar.'), findsOneWidget);
+      online = true;
+      await press(tester, 'Buscar actualizaciones');
+      expect(find.text('Tienes la última versión.'), findsOneWidget);
+    });
   });
 
   test('main.dart shows the version of the pubspec', () {

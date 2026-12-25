@@ -79,6 +79,7 @@ abstract final class AppIcons {
   static const AppIconData check = HugeIcons.strokeRoundedTick02;
   static const AppIconData info = HugeIcons.strokeRoundedInformationCircle;
   static const AppIconData privacy = HugeIcons.strokeRoundedSquareLock02;
+  static const AppIconData update = HugeIcons.strokeRoundedSystemUpdate01;
   static const AppIconData licenses = HugeIcons.strokeRoundedLicense;
   static const AppIconData noBoard = HugeIcons.strokeRoundedSearch01;
 

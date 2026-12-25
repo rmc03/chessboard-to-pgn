@@ -264,8 +264,11 @@ class _HomePageState extends State<HomePage> {
                   IconButton(
                     icon: const AppIcon(AppIcons.settings),
                     tooltip: 'Ajustes',
-                    onPressed: () =>
-                        SettingsPage.open(context, appVersion: kAppVersion),
+                    onPressed: () => SettingsPage.open(
+                      context,
+                      appVersion: kAppVersion,
+                      openUri: widget.openUri,
+                    ),
                   ),
                 ],
               ),
@@ -765,16 +768,16 @@ class _StatusStrip extends StatelessWidget {
     );
     // the sheet of a capture with nothing in it: flush and ruled on a phone, boxed when wider
     final flush = MediaQuery.sizeOf(context).width < Breakpoint.flush;
-    final line = BorderSide(color: failed ? scheme.error : scheme.outlineVariant);
+    final line = BorderSide(
+      color: failed ? scheme.error : scheme.outlineVariant,
+    );
     return DecoratedBox(
       decoration: BoxDecoration(
         color: bg,
         border: flush
             ? Border(top: line, bottom: line)
             : Border.fromBorderSide(line),
-        borderRadius: flush
-            ? null
-            : BorderRadius.circular(Corner.container),
+        borderRadius: flush ? null : BorderRadius.circular(Corner.container),
       ),
       child: Padding(
         padding: const EdgeInsets.all(Space.md),
@@ -881,7 +884,10 @@ class _EmptyState extends StatelessWidget {
         // On a phone the example board gives way to what is around it, so the title, the example and the three
         // steps fit above the pinned button where the screen allows (short phones and large text scroll).
         final scale = MediaQuery.textScalerOf(context).scale(10) / 10;
-        final maxBoard = math.max(180.0, c.maxHeight - (340 + 150 * (scale - 1)));
+        final maxBoard = math.max(
+          180.0,
+          c.maxHeight - (340 + 150 * (scale - 1)),
+        );
         return Column(
           children: [
             Expanded(
@@ -1137,11 +1143,7 @@ class _Action extends StatelessWidget {
         Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            AppIcon(
-              AppIcons.privacy,
-              size: 14,
-              color: scheme.onSurfaceVariant,
-            ),
+            AppIcon(AppIcons.privacy, size: 14, color: scheme.onSurfaceVariant),
             const SizedBox(width: Space.xs + 2),
             Flexible(
               child: Text(

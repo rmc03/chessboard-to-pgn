@@ -22,6 +22,8 @@ Comprobado con pruebas automáticas y capturas de pantalla generadas; no se ha p
 - **Modelo nuevo (v5)**: lee mejor libros impresos y muchos más diseños de piezas, y se equivoca sin avisar mucho menos
   (99 casillas frente a 667 en 1.800 diagramas sintéticos de prueba).
 - **Capturas ampliadas** o de móviles con más resolución: la cuadrícula ya no se descuadra.
+- **Buscar actualizaciones** en Ajustes → Acerca de: dice si hay una versión más nueva y abre su descarga. Es lo único
+  que usa internet, y solo al pulsar el botón.
 
 ## 0.3.0
 

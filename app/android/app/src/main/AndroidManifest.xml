@@ -1,4 +1,6 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Only for "Buscar actualizaciones" in Ajustes: reading captures never uses the network. -->
+    <uses-permission android:name="android.permission.INTERNET"/>
     <application
         android:label="Chess to PGN"
         android:enableOnBackInvokedCallback="true"

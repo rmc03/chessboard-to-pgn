@@ -124,7 +124,9 @@ Vista previa del tablero fija arriba (en ancho ≥ 840 dp, en su propia columna)
 
 - **Apariencia:** Tema (Sistema / Claro / Oscuro) y **Tinta del tablero** (cinco muestras con nombre).
 - **Tablero:** **Estilo** (Liso / Rayado / Impreso), Coordenadas y **Piezas** (rejilla de vistas previas con autor).
-- **Acerca de:** versión, «Todo se procesa en el dispositivo», licencias (piezas, fuentes y paquetes).
+- **Acerca de:** versión, **Buscar actualizaciones**, «Todo se procesa en el dispositivo», licencias (piezas, fuentes
+  y paquetes). Buscar actualizaciones es lo único que usa la red, y solo al pulsarlo; si hay una versión nueva, el
+  botón pasa a ser **Descargar la versión X** y abre su página en el navegador.
 
 Los ajustes se guardan (`shared_preferences`) y se aplican en vivo.
 

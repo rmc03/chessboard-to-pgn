@@ -5,9 +5,12 @@
 // the [AppSettings] of the `AppScope`, which applies it live and persists it.
 import 'dart:async';
 
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../export.dart' as exporter;
 import '../settings.dart';
+import '../update.dart';
 import 'board.dart';
 import 'icons.dart';
 import 'pieces.dart';
@@ -16,18 +19,28 @@ import 'theme.dart';
 import 'tokens.dart';
 
 class SettingsPage extends StatefulWidget {
-  const SettingsPage({super.key, required this.appVersion});
+  const SettingsPage({
+    super.key,
+    required this.appVersion,
+    this.fetchRelease,
+    this.openUri,
+  });
 
   /// Shown in "Acerca de" (from the pubspec; the app passes it in).
   final String appVersion;
+
+  /// Replace the update check and the browser in tests.
+  final FetchReleaseFn? fetchRelease;
+  final exporter.OpenUriFn? openUri;
 
   /// Pushes the page on the nearest navigator.
   static Future<void> open(
     BuildContext context, {
     required String appVersion,
+    exporter.OpenUriFn? openUri,
   }) => Navigator.of(context).push(
     MaterialPageRoute<void>(
-      builder: (_) => SettingsPage(appVersion: appVersion),
+      builder: (_) => SettingsPage(appVersion: appVersion, openUri: openUri),
       settings: const RouteSettings(name: '/ajustes'),
     ),
   );
@@ -55,8 +68,8 @@ class _SettingsPageState extends State<SettingsPage> {
       body: SafeArea(
         top: false,
         child: wide
-            ? _WideLayout(scope: scope, appVersion: widget.appVersion)
-            : _CompactLayout(scope: scope, appVersion: widget.appVersion),
+            ? _WideLayout(scope: scope, page: widget)
+            : _CompactLayout(scope: scope, page: widget),
       ),
     );
   }
@@ -65,10 +78,10 @@ class _SettingsPageState extends State<SettingsPage> {
 // ------------------------------------------------------------------------------------------- layouts
 
 class _CompactLayout extends StatelessWidget {
-  const _CompactLayout({required this.scope, required this.appVersion});
+  const _CompactLayout({required this.scope, required this.page});
 
   final AppScope scope;
-  final String appVersion;
+  final SettingsPage page;
 
   @override
   Widget build(BuildContext context) {
@@ -106,7 +119,7 @@ class _CompactLayout extends StatelessWidget {
               constraints: const BoxConstraints(maxWidth: 640),
               child: _Controls(
                 scope: scope,
-                appVersion: appVersion,
+                page: page,
                 padding: EdgeInsets.fromLTRB(gutter, 0, gutter, Space.xl),
               ),
             ),
@@ -118,10 +131,10 @@ class _CompactLayout extends StatelessWidget {
 }
 
 class _WideLayout extends StatelessWidget {
-  const _WideLayout({required this.scope, required this.appVersion});
+  const _WideLayout({required this.scope, required this.page});
 
   final AppScope scope;
-  final String appVersion;
+  final SettingsPage page;
 
   @override
   Widget build(BuildContext context) {
@@ -178,7 +191,7 @@ class _WideLayout extends StatelessWidget {
                     constraints: const BoxConstraints(maxWidth: 580),
                     child: _Controls(
                       scope: scope,
-                      appVersion: appVersion,
+                      page: page,
                       padding: const EdgeInsets.only(bottom: Space.xl),
                     ),
                   ),
@@ -212,12 +225,12 @@ class _Preview extends StatelessWidget {
 class _Controls extends StatelessWidget {
   const _Controls({
     required this.scope,
-    required this.appVersion,
+    required this.page,
     required this.padding,
   });
 
   final AppScope scope;
-  final String appVersion;
+  final SettingsPage page;
   final EdgeInsets padding;
 
   @override
@@ -282,9 +295,14 @@ class _Controls extends StatelessWidget {
           leading: const AppIcon(AppIcons.info),
           title: const Text('Versión'),
           trailing: Text(
-            appVersion,
+            page.appVersion,
             style: text.bodyMedium?.copyWith(color: scheme.onSurfaceVariant),
           ),
+        ),
+        _UpdateCheck(
+          appVersion: page.appVersion,
+          fetch: page.fetchRelease ?? fetchLatestRelease,
+          openUri: page.openUri,
         ),
         const ListTile(
           contentPadding: EdgeInsets.zero,
@@ -301,10 +319,111 @@ class _Controls extends StatelessWidget {
           onTap: () => showLicensePage(
             context: context,
             applicationName: 'Chess to PGN',
-            applicationVersion: appVersion,
+            applicationVersion: page.appVersion,
           ),
         ),
       ],
+    );
+  }
+}
+
+/// "Buscar actualizaciones": asks GitHub for the newest release only when pressed, and says what it found.
+class _UpdateCheck extends StatefulWidget {
+  const _UpdateCheck({
+    required this.appVersion,
+    required this.fetch,
+    this.openUri,
+  });
+
+  final String appVersion;
+  final FetchReleaseFn fetch;
+  final exporter.OpenUriFn? openUri;
+
+  @override
+  State<_UpdateCheck> createState() => _UpdateCheckState();
+}
+
+class _UpdateCheckState extends State<_UpdateCheck> {
+  bool _busy = false;
+
+  /// The release to download, when there is a newer one.
+  Release? _newer;
+  String _status = 'La app solo se conecta a internet al pulsar este botón.';
+
+  Future<void> _check() async {
+    setState(() {
+      _busy = true;
+      _status = 'Buscando…';
+    });
+    Release? newer;
+    String status;
+    try {
+      final latest = await widget.fetch();
+      if (isNewerVersion(latest.version, widget.appVersion)) {
+        newer = latest;
+        status = 'Hay una versión nueva: ${latest.version}.';
+      } else {
+        status = 'Tienes la última versión.';
+      }
+    } catch (_) {
+      status =
+          'No se pudo comprobar. Revisa la conexión y vuelve a intentarlo.';
+    }
+    if (!mounted) return;
+    setState(() {
+      _busy = false;
+      _newer = newer;
+      _status = status;
+    });
+  }
+
+  Future<void> _download(Release release) async {
+    final open = widget.openUri ?? exporter.launchExternally;
+    var opened = false;
+    try {
+      opened = await open(release.page);
+    } catch (_) {
+      // told below
+    }
+    if (opened) return;
+    await Clipboard.setData(ClipboardData(text: release.page.toString()));
+    if (!mounted) return;
+    setState(() => _status = 'No se pudo abrir el navegador. Enlace copiado.');
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final newer = _newer;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: Space.xs),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (newer != null)
+            FilledButton.icon(
+              onPressed: () => unawaited(_download(newer)),
+              icon: const AppIcon(AppIcons.openExternal),
+              label: Text('Descargar la versión ${newer.version}'),
+            )
+          else
+            OutlinedButton.icon(
+              onPressed: _busy ? null : () => unawaited(_check()),
+              icon: const AppIcon(AppIcons.update),
+              label: const Text('Buscar actualizaciones'),
+            ),
+          const SizedBox(height: Space.xs),
+          Semantics(
+            liveRegion: true,
+            child: Text(
+              _status,
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

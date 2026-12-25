@@ -106,7 +106,8 @@ de depuración (`debug-symbols-*`) se guardan aparte para descifrar trazas de er
 - Bibliotecas nativas comprimidas dentro del APK (`useLegacyPackaging`): el archivo pesa mucho menos, a cambio de que Android las
   extraiga al instalar y la app instalada ocupe algo más que el APK. Para lo contrario, quita ese bloque de `android/app/build.gradle.kts`.
 - Pesos del modelo en `int8` (~200 KiB en lugar de ~800 KiB).
-- Sin permiso de Internet: la app es 100 % local.
+- Las capturas se leen en el dispositivo. El permiso de Internet es solo para **Ajustes → Buscar actualizaciones**, que
+  consulta la última versión publicada en GitHub cuando se pulsa el botón.
 - Windows: zip con compresión máxima.
 
 ## Firma de release

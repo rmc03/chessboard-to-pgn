@@ -36,6 +36,7 @@ los botones usan siempre `AppIcon`, nunca `HugeIcon` directo). Diccionario (una 
 | Acercar / alejar / ver toda la imagen | `strokeRoundedZoomInArea` / `strokeRoundedZoomOutArea` / `strokeRoundedFullScreen` |
 | Confirmado / seleccionado | `strokeRoundedTick02` |
 | Información / privacidad | `strokeRoundedInformationCircle` / `strokeRoundedSquareLock02` |
+| Buscar actualizaciones | `strokeRoundedSystemUpdate01` |
 | Licencias | `strokeRoundedLicense` |
 | Sin tablero encontrado | `strokeRoundedSearch01` |
 

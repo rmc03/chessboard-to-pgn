@@ -2,6 +2,7 @@
 
 import 'package:chessboard_pgn/main.dart';
 import 'package:chessboard_pgn/src/settings.dart';
+import 'package:chessboard_pgn/src/update.dart';
 import 'package:chessboard_pgn/src/ui/board.dart';
 import 'package:chessboard_pgn/src/ui/icons.dart';
 import 'package:chessboard_pgn/src/ui/marks.dart';
@@ -27,6 +28,20 @@ void registerAllScenes() {
     (env) => const SettingsPage(appVersion: kAppVersion),
     phoneSize: const Size(412, 2500),
     desktopSize: const Size(1280, 1000),
+  );
+  registerScene(
+    'settings_update_available',
+    (env) => SettingsPage(
+      appVersion: kAppVersion,
+      fetchRelease: () async => const Release('v9.9.9'),
+    ),
+    phoneSize: const Size(412, 2500),
+    desktopSize: const Size(1280, 1000),
+    setup: (tester, env) async {
+      await tester.ensureVisible(find.text('Buscar actualizaciones'));
+      await tester.tap(find.text('Buscar actualizaciones'));
+      await tester.pumpAndSettle();
+    },
   );
   registerScene(
     'settings_sepia_printed',
