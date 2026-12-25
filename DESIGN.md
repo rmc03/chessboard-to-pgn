@@ -1,118 +1,127 @@
 ---
 name: Chess to PGN
-description: Stone chess tables in a Spanish plaza, read by park-bench green enamel plates; limestone by day, basalt by night.
+description: A chess scoresheet on a phone. Cool paper, ballpoint blue, a highlighter for what has to be checked, ruled sheets instead of cards.
 colors:
-  park-bench-green: "#1f5c46"
-  park-bench-green-night: "#8dd1ad"
-  enamel-night: "#266a52"
-  shell-night: "#143e30"
-  enamel-ink: "#f7f5ee"
-  limestone: "#ece8df"
-  limestone-raised: "#f4f1e8"
-  stone-block: "#e0dbcd"
-  stone-block-high: "#d5d0c2"
-  stone-block-highest: "#d0cbbd"
-  basalt: "#0f1411"
-  basalt-block: "#181f1b"
-  basalt-block-high: "#232c27"
-  ink-green: "#1d2520"
-  ink-night: "#e4e8e0"
-  ink-soft: "#47524a"
-  ink-soft-night: "#a9b3aa"
-  rule-green-grey: "#697768"
-  rule-green-grey-night: "#6f7e73"
-  rule-faint: "#c4bfb0"
-  rule-faint-night: "#2c3631"
-  selected-mint: "#bbd4c4"
-  selected-mint-night: "#2a4c3d"
-  street-lamp-text: "#7e4f05"
-  street-lamp-text-night: "#f5b44e"
-  street-lamp-band: "#f6e2b8"
-  street-lamp-mark: "#d98e00"
-  street-lamp-lit: "#ffb93d"
-  street-lamp-edge: "#241a00"
-  brick: "#a3402a"
-  brick-night: "#d9694c"
-  brick-band: "#f3d3c9"
-  granite-frame: "#4a4c48"
-  stone-serpentina-light: "#e8e1cd"
-  stone-serpentina-dark: "#76927f"
-  stone-pizarra-light: "#e9e8e4"
-  stone-pizarra-dark: "#7d8590"
-  stone-alicante-light: "#eadfcc"
-  stone-alicante-dark: "#ab7a6d"
-  stone-nogal-light: "#ebd9b8"
-  stone-nogal-dark: "#a47d59"
-  stone-granito-light: "#e3e1da"
-  stone-granito-dark: "#8f918c"
-  paper: "#ffffff"
-  ink-black: "#000000"
+  ballpoint: "#2440b3"
+  ballpoint-night: "#aebbff"
+  on-ballpoint: "#ffffff"
+  on-ballpoint-night: "#0c1642"
+  ballpoint-wash: "#cfd9fb"
+  ballpoint-wash-night: "#2b3a7a"
+  ballpoint-ink: "#0f1f66"
+  ballpoint-ink-night: "#e0e5ff"
+  paper: "#f4f6fb"
+  desk-night: "#0e1220"
+  sheet: "#ffffff"
+  sheet-night: "#161b2e"
+  surface-container: "#edf0f8"
+  surface-container-night: "#1a2035"
+  surface-container-high: "#e6eaf5"
+  surface-container-high-night: "#212842"
+  surface-container-highest: "#dde2f0"
+  surface-container-highest-night: "#2a3250"
+  ink: "#141a30"
+  ink-night: "#e8ebf7"
+  ink-soft: "#4a5373"
+  ink-soft-night: "#acb4d0"
+  outline: "#6c7595"
+  outline-night: "#7882a6"
+  rule-faint: "#c9cfe2"
+  rule-faint-night: "#2f3857"
+  rule-heavy: "#141a30"
+  rule-heavy-night: "#7882a6"
+  highlighter: "#ffe27a"
+  highlighter-night: "#4d3d07"
+  on-highlighter: "#2b2000"
+  on-highlighter-night: "#ffe9a3"
+  amber-text: "#7a5000"
+  amber-text-night: "#ffcb47"
+  doubt-mark: "#d98e00"
+  doubt-mark-night: "#ffb93d"
+  doubt-edge: "#241a00"
+  red: "#b3261e"
+  red-night: "#ff9d93"
+  red-wash: "#fbe1de"
+  red-wash-night: "#5c1a14"
+  stage: "#0e1220"
+  ink-azul-light: "#f2f4fc"
+  ink-azul-dark: "#7d8dc0"
+  ink-verde-light: "#f4f7ee"
+  ink-verde-dark: "#749a74"
+  ink-sepia-light: "#f9f3e6"
+  ink-sepia-dark: "#a8855b"
+  ink-rojo-light: "#fbf1ef"
+  ink-rojo-dark: "#b97872"
+  ink-grafito-light: "#f1f2f4"
+  ink-grafito-dark: "#878c96"
+  printed-paper: "#ffffff"
+  printed-black: "#000000"
 typography:
   masthead:
-    fontFamily: "Barlow Condensed, sans-serif"
-    fontSize: "28px"
+    fontFamily: "Literata, serif"
+    fontSize: "20px"
     fontWeight: 700
-    lineHeight: 1.1
-    letterSpacing: "0.2px"
+    lineHeight: 1.2
+    letterSpacing: "-0.1px"
   numeral:
-    fontFamily: "Barlow Condensed, sans-serif"
-    fontSize: "30px"
+    fontFamily: "Literata, serif"
+    fontSize: "26px"
     fontWeight: 700
-    lineHeight: 0.95
-    letterSpacing: "0px"
+    lineHeight: 1
+    letterSpacing: "-0.5px"
     fontFeature: "tnum"
-  plate-label:
-    fontFamily: "Barlow Condensed, sans-serif"
+  headline:
+    fontFamily: "Literata, serif"
+    fontSize: "22px"
+    fontWeight: 700
+    lineHeight: 1.25
+  title-large:
+    fontFamily: "Literata, serif"
+    fontSize: "19px"
+    fontWeight: 700
+    lineHeight: 1.28
+  title:
+    fontFamily: "Schibsted Grotesk, sans-serif"
     fontSize: "16px"
     fontWeight: 700
-    lineHeight: 1
-    letterSpacing: "1px"
-    fontFeature: "tnum"
-  plate-caption:
-    fontFamily: "Barlow Condensed, sans-serif"
-    fontSize: "10px"
-    fontWeight: 600
-    lineHeight: 1
-    letterSpacing: "1.3px"
-  headline:
-    fontFamily: "Barlow, sans-serif"
-    fontSize: "24px"
-    fontWeight: 600
-    lineHeight: 1.25
-  title:
-    fontFamily: "Barlow, sans-serif"
-    fontSize: "17px"
-    fontWeight: 600
+    lineHeight: 1.3
+  body:
+    fontFamily: "Schibsted Grotesk, sans-serif"
+    fontSize: "14.5px"
+    fontWeight: 400
+    lineHeight: 1.4
+  body-small:
+    fontFamily: "Schibsted Grotesk, sans-serif"
+    fontSize: "12.5px"
+    fontWeight: 400
     lineHeight: 1.35
     letterSpacing: "0.1px"
-  body:
-    fontFamily: "Barlow, sans-serif"
-    fontSize: "15px"
-    fontWeight: 400
-    lineHeight: 1.4
-    letterSpacing: "0.1px"
-  body-small:
-    fontFamily: "Barlow, sans-serif"
-    fontSize: "13px"
-    fontWeight: 400
-    lineHeight: 1.4
-    letterSpacing: "0.15px"
   label:
-    fontFamily: "Barlow, sans-serif"
-    fontSize: "15px"
+    fontFamily: "Schibsted Grotesk, sans-serif"
+    fontSize: "14.5px"
     fontWeight: 600
-    lineHeight: 1.3
-    letterSpacing: "0.1px"
+    lineHeight: 1.25
+  tool:
+    fontFamily: "Sofia Sans Condensed, sans-serif"
+    fontSize: "13px"
+    fontWeight: 600
+    lineHeight: 1.1
+    letterSpacing: "0.2px"
+  eyebrow:
+    fontFamily: "Sofia Sans Condensed, sans-serif"
+    fontSize: "12.5px"
+    fontWeight: 700
+    lineHeight: 1.2
+    letterSpacing: "1.1px"
     fontFeature: "tnum"
   data:
     fontFamily: "JetBrains Mono, monospace"
     fontSize: "13px"
     fontWeight: 400
     lineHeight: 1.5
-    letterSpacing: "0px"
 rounded:
-  control: "6px"
-  container: "10px"
+  control: "4px"
+  container: "8px"
 spacing:
   xs: "4px"
   sm: "8px"
@@ -121,72 +130,76 @@ spacing:
   xl: "24px"
   xxl: "32px"
 components:
-  masthead:
-    backgroundColor: "{colors.park-bench-green}"
-    textColor: "{colors.limestone-raised}"
+  app-bar:
+    backgroundColor: "{colors.paper}"
+    textColor: "{colors.ink}"
     typography: "{typography.masthead}"
-    height: "56px"
-  plate:
-    backgroundColor: "{colors.park-bench-green}"
-    textColor: "{colors.enamel-ink}"
-    typography: "{typography.plate-label}"
-    rounded: "{rounded.control}"
-    padding: "6px 12px"
-  plate-numeral:
-    backgroundColor: "{colors.park-bench-green}"
-    textColor: "{colors.enamel-ink}"
+    height: "52px"
+    ruleBottom: "2px {colors.rule-heavy}"
+  export-bar:
+    backgroundColor: "{colors.sheet}"
+    textColor: "{colors.ink}"
+    ruleTop: "2px {colors.rule-heavy}"
+  diagram-sheet:
+    backgroundColor: "{colors.sheet}"
+    textColor: "{colors.ink}"
+    border: "1px {colors.rule-faint}"
+    rounded: "{rounded.container}"
+    padding: "12px"
+  number-cell:
+    textColor: "{colors.ballpoint}"
     typography: "{typography.numeral}"
-    rounded: "{rounded.control}"
+    width: "52px"
+  status-highlighter:
+    backgroundColor: "{colors.highlighter}"
+    textColor: "{colors.on-highlighter}"
+    typography: "{typography.label}"
     height: "48px"
-    width: "62px"
-  plate-night:
-    backgroundColor: "{colors.enamel-night}"
-    textColor: "{colors.enamel-ink}"
-    rounded: "{rounded.control}"
+  tool-cell:
+    textColor: "{colors.ink}"
+    typography: "{typography.tool}"
+    height: "56px"
+    ruleBetween: "1px {colors.rule-faint}"
+  tool-cell-primary:
+    backgroundColor: "{colors.ballpoint}"
+    textColor: "{colors.on-ballpoint}"
+    typography: "{typography.tool}"
+    height: "56px"
+  tool-cell-on:
+    backgroundColor: "{colors.ballpoint-wash}"
+    textColor: "{colors.ballpoint-ink}"
+    typography: "{typography.tool}"
   button-primary:
-    backgroundColor: "{colors.park-bench-green}"
-    textColor: "{colors.enamel-ink}"
+    backgroundColor: "{colors.ballpoint}"
+    textColor: "{colors.on-ballpoint}"
     typography: "{typography.label}"
     rounded: "{rounded.control}"
     height: "48px"
-  button-tonal:
-    backgroundColor: "{colors.selected-mint}"
-    textColor: "{colors.ink-green}"
-    typography: "{typography.label}"
-    rounded: "{rounded.control}"
-    height: "48px"
-  button-text:
-    textColor: "{colors.park-bench-green}"
+  button-outlined:
+    textColor: "{colors.ballpoint}"
+    border: "1.5px {colors.outline}"
     typography: "{typography.label}"
     rounded: "{rounded.control}"
     height: "48px"
   segmented-selected:
-    backgroundColor: "{colors.selected-mint}"
-    textColor: "{colors.ink-green}"
+    backgroundColor: "{colors.ballpoint-wash}"
+    textColor: "{colors.ballpoint-ink}"
     typography: "{typography.label}"
     rounded: "{rounded.control}"
     height: "48px"
   chip-selected:
-    backgroundColor: "{colors.selected-mint}"
-    textColor: "{colors.ink-green}"
+    backgroundColor: "{colors.ballpoint-wash}"
+    textColor: "{colors.ballpoint-ink}"
+    border: "1.5px {colors.ballpoint}"
     typography: "{typography.label}"
     rounded: "{rounded.control}"
-  diagram-block:
-    backgroundColor: "{colors.stone-block}"
-    textColor: "{colors.ink-green}"
-    rounded: "{rounded.container}"
-    padding: "16px"
   bottom-sheet:
-    backgroundColor: "{colors.stone-block}"
+    backgroundColor: "{colors.sheet}"
     rounded: "{rounded.container}"
-  warning-band:
-    backgroundColor: "{colors.street-lamp-band}"
-    textColor: "{colors.street-lamp-text}"
-    rounded: "{rounded.control}"
   field:
-    textColor: "{colors.ink-green}"
+    textColor: "{colors.ink}"
+    border: "1px {colors.outline}"
     rounded: "{rounded.control}"
-    height: "48px"
   fen-line:
     textColor: "{colors.ink-soft}"
     typography: "{typography.data}"
@@ -196,134 +209,139 @@ components:
 
 ## Overview
 
-**Creative North Star: "The Plaza Stone Table"**
+**Creative North Star: "Planilla", the chess scoresheet.**
 
-Each chess diagram in the session is a stone table in a Spanish or Latin-American plaza: a board of speckled stone set in a polished granite frame, lying on limestone ground under a park-bench green shell. Identification is by enamel street-name plates (the diagram number, the capture header, the one primary action), never by decoration. By night the same plaza goes to basalt and the amber of a street lamp is the only warm light. The app is an Operate tool: the reader compares, fixes one doubtful square and sends the position away; the world supplies materials and a signature, not scenery.
+A reader of chess books keeps a scoresheet: cool paper, ruled cells, a ballpoint, a highlighter for the line that needs
+another look. Each diagram in the session is one of those sheets. It has a header with its number and what to check,
+the board printed the way a book prints it, who moves (the hollow or filled square that books put beside a diagram),
+and a row of named cells to act on it. Nothing is decoration: the rules separate, the ink marks what can be pressed,
+and the highlighter marks what the reading is not sure of.
 
-The board is the constant of the system. It is the same stone in light and dark, the same frame, the same pieces; only the amber of doubt glows in the night theme. Everything around it is standard Material 3 (adaptive; Android first, Windows too) re-dressed in the plate language: 6 dp corners, 1 dp outlines, no capsules, no shadows. Depth is tonal and by rule, never by blur.
+This replaces the previous identity ("Plaza": green enamel plates, granite-framed stone boards, Barlow) at the owner's
+request (25-12-2026). Two other directions were explored and discarded: "Informador" (black, white and vermilion,
+hatched diagrams, heavy condensed capitals: aggressive, and hatching hurts legibility at phone size) and "Nocturno"
+(plum and brass, serif, rounded: looks like other chess apps, and brass competes with the doubtful amber).
 
-The system refuses the chess-site arrangement of a grey shell around a flat green board, and stock Material shapes (stadium buttons, 20 dp outlines). Spanish UI copy; plates are written in capitals.
+**Key characteristics:**
+- Cool paper by day, a navy desk by night; one blue (the ballpoint) for headings' numbers, controls and the main action.
+- Ruled sheets, squared controls (4 dp), 8 dp containers. No cards floating on shadows, no capsules.
+- The board is the constant: the same ink in both themes, printed flat, hatched or in black hatching.
+- Highlighter means "doubtful", red means "error". Neither is ever decoration.
+- Literata for headings and diagram numbers, Schibsted Grotesk for everything read or pressed, Sofia Sans Condensed for
+  field names and the six tool labels, JetBrains Mono for FEN and PGN only.
 
-**Key Characteristics:**
-- Limestone ground, park-bench green shell, basalt at night; stone boards in a granite frame.
-- Four things are enamel plates and nothing else: the diagram number, the capture header, the FAB and the one primary button of a screen.
-- Amber means "look again" (doubtful) and only that; brick means error and only that.
-- Flat and tonal: no shadows anywhere; 1 dp rules and tonal containers carry separation.
-- Barlow for UI, Barlow Condensed for plates, numerals and the masthead, JetBrains Mono only for FEN and PGN.
+**Compactness is a requirement.** On a 412 × 915 dp phone the first diagram with all its actions fits on screen above
+the export bar (`test/ui/compactness_test.dart`); the board takes the width of the screen less 12 dp a side.
 
 ## Colors
 
-A muted civic palette: one green doing three jobs (shell, enamel, primary), warm limestone neutrals tinted toward that green, and two signal colors held in reserve. Token values live in the frontmatter; the night variants carry a `-night` suffix.
+The blue is the only brand colour; everything else is paper, ink and two signals.
 
 ### Primary
-- **Park-Bench Green** (`park-bench-green`): the shell (app bar), the enamel of plates, the FAB and the primary button, and the Material `primary` in light. In night it lifts to **Night Mint** (`park-bench-green-night`) for text and icons; the plate enamel becomes **Night Enamel** (`enamel-night`) so it reads on basalt, and the shell deepens to **Night Shell** (`shell-night`). Text and inner rules on enamel are **Enamel Ink** (`enamel-ink`).
+- **Ballpoint** (`ballpoint`, night `ballpoint-night`): Material `primary`: the diagram number, the filled button, the
+  primary tool cell (Lichess), selected rules and focus of fields. **Ballpoint wash** (`ballpoint-wash`) with
+  `ballpoint-ink` is a selected segment, a selected chip or an "on" tool cell.
 
-### Secondary
-- **Selected Mint** (`selected-mint`, night `selected-mint-night`): the one fill for a selected segment, selected chip and tonal button. Selection is fill plus stronger weight plus the check, never fill alone.
-
-### Tertiary (signals)
-- **Street-Lamp Amber** (`street-lamp-mark`, lit `street-lamp-lit` at night, edge `street-lamp-edge`): the doubtful mark on the board (2 dp ring and corner triangle with a thin dark edge so it reads on light and mid-tone squares). It is a mark, never a text color. Text and icons about doubt use **Lamp Text** (`street-lamp-text`, night `street-lamp-text-night`); bands use **Lamp Band** (`street-lamp-band`).
-- **Brick** (`brick`, night `brick-night`, band `brick-band`): errors only.
+### Signals
+- **Highlighter** (`highlighter`): the band behind "N casillas dudosas · Revisar", with `on-highlighter` text. On a
+  surface, doubt is written in **amber text** (`amber-text`). On the board, the **doubt mark** (`doubt-mark`, lit at
+  night) with its thin `doubt-edge` is a 2 dp rule and a corner triangle: a shape, so it never depends on colour.
+- **Red** (`red`, wash `red-wash`): errors and impossible positions only.
 
 ### Neutral
-- **Limestone** (`limestone`) is the page; **Limestone Raised** (`limestone-raised`) the lightest surface; **Stone Block** (`stone-block`, `stone-block-high`, `stone-block-highest`) the containers (diagram blocks, sheets, dialogs, menus) in rising tone. Night: **Basalt** (`basalt`) page, `basalt-block` and `basalt-block-high` containers.
-- **Ink Green** (`ink-green`, night `ink-night`) text; **Soft Ink** (`ink-soft`, night `ink-soft-night`) secondary text.
-- **Rule Green-Grey** (`rule-green-grey`, night `rule-green-grey-night`) the 1 dp outline of controls; **Rule Faint** (`rule-faint`, night `rule-faint-night`) dividers and menu edges.
+- **Paper** (`paper` / `desk-night`) is the page and the app bar; **Sheet** (`sheet`) the diagram sheet, export bar and
+  bottom sheets; the three `surface-container` tones for dialogs, menus, skeleton bars and tracks.
+- **Ink** (`ink`, night `ink-night`) text; **Soft ink** (`ink-soft`) secondary text.
+- **Outline** for control borders; **faint rule** between cells and around sheets; **heavy rule** (2 dp) under the app
+  bar and over the export bar only.
+- **Stage** (`stage`): the dark desk behind the picture being cropped, in both themes.
 
-### The Board (fixed, theme-independent)
-- **Stones** (setting "Piedra", five): Serpentina (default, `stone-serpentina-*`), Pizarra, Rojo Alicante, Nogal, Granito. Each is a light and a dark square; the dark square is a mid tone (L* 55-65) so a white piece body keeps 3:1. Only the board changes with the stone; the shell is always park-bench green.
-- **Granite Frame** (`granite-frame`): polished 135 degree gradient, fine white and black grains, light bevel top-left, shade bottom-right, 3-6 dp wide. **Paper** and **Ink Black** are the printed style (hatched pieces on white).
-- The selection ring is derived from park-bench green, darkened until it holds 3.2:1 on both squares of the stone.
-
-### Named Rules
-**The Reserved Signal Rule.** Amber is only "doubtful"; brick is only "error". Neither is ever decoration, a button fill or a brand accent.
-**The Constant Board Rule.** The board and its pieces do not change with theme brightness. Do not tint, dim or invert them; adjust the shell around them.
-**The Stone Speckle Rule.** Texture on stone is 16-34 % chips and is almost invisible on purpose: legible first, texture after.
+### The board (fixed, theme-independent)
+- **Inks** (setting "Tinta"): Azul (default), Verde, Sepia, Rojo, Grafito. Each is a faintly tinted light square and a
+  mid-tone dark square (L* 55–65) so a white piece keeps 3:1. Only the board changes; the app stays paper and blue.
+- **Styles** (setting "Estilo"): **Liso** (default) flat squares; **Rayado** paper with the dark squares hatched in the
+  ink; **Impreso** black hatching on white, like a printed book.
+- A 1–2 dp ink rule frames the squares. Coordinates sit inside the edge squares, so there is no gutter.
+- The selection ring is the ballpoint darkened until it holds 3.2:1 on both squares of the ink.
+- Settings saved by 0.3 map over: stones `serpentina` → verde, `pizarra` → azul, `alicante` → rojo, `nogal` → sepia,
+  `granito` → grafito; style `stone` → liso.
 
 ## Typography
 
-**UI Font:** Barlow (400, 500, 600, 700)
-**Plate Font:** Barlow Condensed (600, 700)
-**Data Font:** JetBrains Mono (400, 500), FEN and PGN only
+- **Literata** (600, 700; variable source with `opsz` 24): masthead, screen and dialog titles, section titles of Ajustes
+  and the diagram number (26, tabular).
+- **Schibsted Grotesk** (400, 500, 600, 700): all interface text. Buttons are sentence case at 14.5/600.
+- **Sofia Sans Condensed** (600, 700): the labels under the tool icons (13, six have to fit in a phone's width) and the
+  "CAPTURA 1" field names (12.5, tracked capitals, `Eyebrow`).
+- **JetBrains Mono** (400, 500): FEN and PGN.
 
-**Character:** Barlow is a civic, signage-adjacent grotesque; its condensed cut is the street-name plate. Barlow sets small for its size, so the body starts at 15 sp.
+All four are bundled under the SIL OFL 1.1 (`app/assets/fonts/OFL-*.txt`), subset to Latin and Latin Extended-A, and
+rebuilt with `app/tool/make_fonts.py`.
 
-### Hierarchy
-- **Masthead** (Condensed 700, 28/1.1, +0.2): the app bar title and screen titles in the shell.
-- **Numeral** (Condensed 700, 30/0.95, tabular): the big diagram number on a plate.
-- **Plate label** (Condensed 700, 16, +1.0, capitals): "CAPTURA 1". **Plate caption** (Condensed 600, 10, +1.3, capitals): "DIAGRAMA" over the numeral.
-- **Headline** (Barlow 600, 24/1.25): dialog titles. Scale is about 1.2 (12, 13, 15, 17, 21, 24, 29, 35, 42, 50, 60) mapped to the Material roles.
-- **Title** (600, 17/1.35, 15/1.35): section and list titles.
-- **Body** (400, 15/1.4; large 17; small 13): sentences and hints; keep lines to about 65 characters.
-- **Label** (600, 15/1.3, tabular figures; medium 500/13, small 500/12): button, chip and segment text in sentence case. A selected segment goes to 700.
-- **Data** (Mono 400, 13/1.5): the FEN line and PGN text.
-
-### Named Rules
-**The Plate Voice Rule.** Barlow Condensed is for plates, numerals and the masthead only. Running UI text is Barlow.
-**The Mono Is Data Rule.** JetBrains Mono appears only where the text is a position or a game record.
-**The Tabular Rule.** Numerals and counters use tabular figures.
+**The Tabular Rule.** Numerals and counters use tabular figures (`style.tabular`). Schibsted's tabular feature also
+widens punctuation, so it is never on in running labels.
 
 ## Layout
 
-A single scrolling column of diagram blocks on a 4 dp grid (4, 8, 12, 16, 24, 32). Side gutter is 16 dp, 24 dp from 600 dp wide. Blocks are padded 16 dp, with 8-12 dp between their rows and a 16 dp gap between blocks. The board fills the block width. Width classes: 600 (medium), 840 (expanded), 1240 (wide): the list becomes a grid of tables rather than stretching a single table. Sheets cap at 640 dp. The export bar sits at the bottom with the FAB as its last item; the list reserves space under it. Minimum touch target is 48 dp. Text scaling is respected; plates cap it at 1.3 so a plate never outgrows its row.
+A single scrolling column of diagram sheets on a 4 dp grid.
 
-## Elevation & Depth
+- **Below 480 dp** the sheets run edge to edge with a rule above and below (`Breakpoint.flush`): the board gets every
+  pixel a phone has. From 480 dp they are boxed (8 dp corners), centred and never wider than 440 dp.
+- **Below 600 dp** "Añadir captura" is a 48 dp filled button at the end of the export bar; from 600 dp it is the
+  extended FAB docked there. It floats over the list only while there is no export bar yet.
+- **From 840 dp** two columns, **from 1240 dp** three. In a row, headers are as tall as the tallest one and tool rows
+  line up at the bottom.
+- App bar 52 dp. A capture header is one row: thumbnail, "CAPTURA n", diagram count, adjust crop, remove.
+- Touch targets ≥ 48 dp. Everything survives 1.3× text: headers wrap, the tool row becomes two rows when its labels do
+  not fit, and the export bar turns its labels into icons.
 
-Flat and tonal. There are no shadows: elevation is 0 on app bar, FAB, buttons, sheets, dialogs, menus, snackbar. Layering is done by container tone (limestone, then stone block, then raised) and by 1 dp rules (`outline` on controls, `outlineVariant` on menus). The only gradients are material ones: the granite frame of the board and the faint gloss on the upper half of an enamel plate (10 % off-white, hard stop at 45 %). The only glow is the lamp halo on the doubtful mark in the night theme.
+## Elevation & shape
 
-### Named Rules
-**The No Shadow Rule.** Separation comes from tone and rule, never from a blurred shadow.
-**The Lamp Only Rule.** A glow exists solely as the lit lamp of a doubtful square at night.
-
-## Shapes
-
-Small, firm rounded rectangles: 6 dp for controls (buttons, segments, chips, fields, snackbar, tooltip, menus, plates, FAB) and 10 dp for containers (diagram blocks, cards, dialogs, top corners of sheets). Never a capsule, never a stadium. Outlines are 1 dp; keyboard focus is a 2 dp ring in the text color. The signature silhouette is the enamel plate: a 6 dp rounded rectangle with an inner off-white rule 3 dp from the edge, 1.5 dp thick, its radius reduced by the inset. The board carries a hairline inside the granite frame and a folded-corner triangle for doubt. Icons are Hugeicons stroke-rounded at one stroke width (1.8), one meaning per icon.
+Flat. No shadows anywhere: separation is paper against sheet, rules and, in dialogs and menus, tone. Controls have 4 dp
+corners, containers 8 dp, never a capsule. Keyboard focus is a 2 dp ring in the text colour (Windows). Icons are
+Hugeicons stroke-rounded at one stroke width, one meaning per icon (`docs/icons.md`).
 
 ## Components
 
-### Plates
-- **Character:** the street-name plate; the only enamel.
-- **Numeral plate:** at least 62 x 48 dp, "DIAGRAMA" caption over a Condensed numeral. **Label plate:** at least 30 dp high, capitals.
-- **Muted plate:** for something that is not yours (the example on the empty screen): stone fill, 1 dp outline, no enamel and no inner rule.
-- **Used only for:** diagram number, capture header, FAB, the one primary button.
+### Diagram sheet
+Top to bottom: **header** (ruled cells: number, status, remove); **board** (12 dp margin); **who moves**
+(segmented, each side with its square marker; when a check forces the turn, one locked line says why); **castlings**
+(one line of chips, only the possible ones); **moves and text** of the book (one ruled row, only when there is something);
+**tool row**. No overflow menu.
 
-### Buttons
-- **Shape:** 6 dp, minimum 64 x 48 dp, label 15 sp 600 in sentence case.
-- **Primary (plate):** one per screen (for example "Leer este tablero"); enamel fill, Enamel Ink text, inner rule. Disabled it falls back to a plain tonal button, since a dead plate would still look pressable.
-- **Tonal:** Selected Mint fill (export "Guardar", "Analizar en Lichess"). **Text:** primary-color label, no fill ("Restablecer"). **Icon:** 48 dp targets, 6 dp shape.
-- **FAB:** a plate ("Añadir captura"), extended, no shadow.
-- **Focus:** 2 dp ring in the text color over the state layer; hover 8 %, focus 16 %.
+The header status is one of: the highlighter band "N casillas dudosas · Revisar" (a button), "Posición imposible" with
+the first reason in red (with "Cambiar turno" when that fixes it) above the band if there are also doubtful squares, or
+a quiet "Nada por revisar".
 
-### Segmented control and chips
-- Selected = Selected Mint fill, 700 weight and a check (Leído | Original, Mueven blancas | negras); unselected = transparent with a 1 dp outline. Chips follow the same rule with the check kept.
+### Tool row
+Cells of a form, an icon over its name, separated by rules: **Original** (compare with the crop), **Voltear** (view
+from Black), **Recorte**, **Jugadas**, **PGN** (share or copy; on Windows also **FEN**) and **Lichess**, filled: it is
+the block's main action. On-off cells fill with the wash while on. Each cell is one semantics node with the whole
+action as its name. FEN is inside the share sheet on Android.
 
-### Diagram block
-- Stone Block container, 10 dp corners, 16 dp padding: plate numeral and status line (amber when doubtful), the comparator, the framed board with coordinates, side to move, actions, and the FEN line in mono. A doubtful block surfaces its count and "Revisar dudosas" in the header.
+### Buttons, segments, chips
+Filled = the one primary action of a screen ("Elegir captura", "Leer este tablero"). Outlined = the export bar's save.
+Text = quiet actions. A selected segment or chip is filled with the wash, bolder, with a blue rule on chips.
 
-### Board
-- Painted in one pass (frame, squares, speckle, coordinates, pieces, marks). Tap a square to edit. Press and hold shows the original crop; Leído and Original cross-fade in 150 ms.
+### Sheets, fields, menus
+Bottom sheets: `sheet`, 8 dp top corners, a drag handle, at most 640 wide. Fields 4 dp with a 2 dp ballpoint focus.
+Square editor: what was read next to the square cut from the original, two rows of six pieces, "Vacía" and "Está bien".
 
-### Inputs, sheets, menus
-- Fields: 6 dp outline in `outline`, 2 dp primary on focus, brick on error. Bottom sheet: Stone Block, 10 dp top corners, 32 x 4 drag handle. Dialogs 10 dp. Menus 6 dp with a 1 dp rule.
-
-### Navigation and shell
-- Green masthead app bar (Condensed title, left aligned, actions at the right), the capture header row, and the bottom export bar (count, warnings, Save, Share, Copy, then the FAB). Crop screen: the picture sits on basalt in both themes (like paper on a stone slab) with a limestone control panel below.
+### Launcher icon
+A paper knight on ballpoint blue (`app/tool/make_icons.py`).
 
 ## Do's and Don'ts
 
-### Do:
-- **Do** let the board stay the same stone in light and dark; change the stone only through "Piedra", and re-lay it live in 200 ms.
-- **Do** keep enamel to four things: diagram number, capture header, FAB, the one primary button.
-- **Do** use 6 dp for controls, 10 dp for containers, 1 dp outlines, 48 dp targets.
-- **Do** read all color from the theme (`ColorScheme`, `AppTheme`); the only files with colour literals are tokens and theme.
-- **Do** mark doubt with amber ring plus corner triangle plus words ("dudosa"), so it never relies on color.
-- **Do** keep motion to state changes of 150-250 ms and drop it when the system asks to remove animations.
+### Do
+- **Do** keep the board the same ink in light and dark; change it only through "Tinta" and "Estilo".
+- **Do** mark doubt with rule + corner triangle + words, so it never relies on colour.
+- **Do** read all colour from the theme (`ColorScheme`, `AppTheme`); literals live only in `tokens.dart` and `theme.dart`.
+- **Do** keep the board as wide as the screen allows and count the height of every new row.
+- **Do** keep motion to state changes of 150–250 ms and drop it when the system asks to remove animations.
 
-### Don't:
-- **Don't** put a grey shell around a flat green board, or use stadium buttons or 20 dp outlines.
-- **Don't** use shadows, blur or glow for elevation.
-- **Don't** give a card, row or chip the inner rule of a plate: if everything is a plate, nothing is.
-- **Don't** use amber for anything but doubt, or brick for anything but error.
-- **Don't** set UI text in Condensed or in JetBrains Mono.
+### Don't
+- **Don't** use shadows, gradients, glow (except the lit doubt mark at night) or capsules.
+- **Don't** use the highlighter or amber for anything but doubt, or red for anything but errors.
+- **Don't** set sentences in Sofia Sans Condensed or JetBrains Mono.
+- **Don't** hide an action in an overflow menu, or show an icon without a name where its meaning is not universal.
 - **Don't** use Material `Icons.*` or glyph icons; use `AppIcon(AppIcons.*)`.
-- **Don't** add decorative motion beyond the stone re-lay and the Leído/Original cross-fade.

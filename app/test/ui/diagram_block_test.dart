@@ -1,5 +1,5 @@
-// The diagram block and the square editor: editing, confirming, the review flow, turn, castling, the
-// Leído | Original comparator, orientation, deleting with undo, Lichess.
+// The diagram block and the square editor: editing, confirming, the review flow, turn, castling, comparing with
+// the original, orientation, the row of actions, deleting with undo, Lichess.
 import 'package:chessboard_pgn/src/export.dart';
 import 'package:chessboard_pgn/src/pipeline.dart';
 import 'package:chessboard_pgn/src/locate.dart';
@@ -7,7 +7,9 @@ import 'package:chessboard_pgn/src/session.dart';
 import 'package:chessboard_pgn/src/ui/board.dart';
 import 'package:chessboard_pgn/src/ui/diagram_block.dart';
 import 'package:chessboard_pgn/src/ui/icons.dart';
-import 'package:chessboard_pgn/src/ui/plate.dart';
+import 'package:chessboard_pgn/src/ui/marks.dart';
+import 'package:chessboard_pgn/src/ui/tool_row.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -17,12 +19,13 @@ import 'home_harness.dart';
 Finder inFirstBlock(Finder f) =>
     find.descendant(of: find.byType(DiagramBlock).first, matching: f);
 
-/// Walks the Tab order until the focus is on the icon button with [tooltip], then presses Enter on it.
+/// Walks the Tab order until the focus is on the button with [tooltip] (an icon button or a cell of the row of
+/// actions), then presses Enter on it.
 Future<void> pressByKeyboard(WidgetTester tester, String tooltip) async {
   for (var i = 0; i < 120; i++) {
     final focused = FocusManager.instance.primaryFocus?.context;
-    final button = focused?.findAncestorWidgetOfExactType<IconButton>();
-    if (button?.tooltip == tooltip) {
+    final button = focused?.findAncestorWidgetOfExactType<Tooltip>();
+    if (button?.message == tooltip) {
       await tester.sendKeyEvent(LogicalKeyboardKey.enter);
       await tester.pump();
       return;
@@ -74,7 +77,9 @@ void main() {
         expect(d.grid[17], 11);
         expect(d.fen, isNot(before));
         expect(d.fen.split(' ').first.split('/')[2], contains('q'));
-        expect(find.textContaining('q'), findsWidgets); // the FEN line shows it
+        final handle = tester.ensureSemantics();
+        expect(tester.getSemantics(square(17)).label, 'b6, dama negra');
+        handle.dispose();
       },
     );
 
@@ -248,26 +253,37 @@ void main() {
     testWidgets('chips exist only for the possible rights and change the FEN', (
       tester,
     ) async {
+      final handle = tester.ensureSemantics();
       final home = await _home(tester, [board(castlingCheck)]);
       final d = home.session.diagrams.single;
-      for (final label in [
-        'Blancas O-O',
-        'Blancas O-O-O',
-        'Negras O-O',
-        'Negras O-O-O',
+      Finder chip(String symbol) => find.byKey(ValueKey('castling-$symbol'));
+      // one line with its own name; each chip says whose and which side of the board
+      expect(find.text('Enroques'), findsOneWidget);
+      for (final (symbol, spoken) in [
+        ('K', 'Blancas O-O'),
+        ('Q', 'Blancas O-O-O'),
+        ('k', 'Negras O-O'),
+        ('q', 'Negras O-O-O'),
       ]) {
-        expect(find.text(label), findsOneWidget);
+        expect(chip(symbol), findsOneWidget);
+        expect(find.bySemanticsLabel(spoken), findsOneWidget);
+        expect(
+          tester.getSize(chip(symbol)).height,
+          greaterThanOrEqualTo(48),
+          reason: spoken,
+        );
       }
       expect(d.fen.split(' ')[2], 'KQkq');
-      await tester.tap(find.text('Blancas O-O'));
+      await tester.tap(chip('K'));
       await tester.pump();
       expect(d.fen.split(' ')[2], 'Qkq');
-      await tester.tap(find.text('Negras O-O-O'));
+      await tester.tap(chip('q'));
       await tester.pump();
       expect(d.fen.split(' ')[2], 'Qk');
-      await tester.tap(find.text('Blancas O-O'));
+      await tester.tap(chip('K'));
       await tester.pump();
       expect(d.fen.split(' ')[2], 'KQk');
+      handle.dispose();
     });
 
     testWidgets('no chip row when no castling is possible', (tester) async {
@@ -285,13 +301,14 @@ void main() {
         await tester.pumpAndSettle();
         await tester.tap(find.byKey(const ValueKey('pick-0')));
         await tester.pumpAndSettle();
-        expect(find.text('Blancas O-O'), findsNothing);
+        expect(find.byKey(const ValueKey('castling-K')), findsNothing);
+        expect(find.byType(FilterChip), findsNWidgets(2));
         expect(home.session.diagrams.single.fen.split(' ')[2], 'kq');
       },
     );
   });
 
-  group('Leído | Original', () {
+  group('comparing with the original', () {
     double overlay(WidgetTester tester) => tester
         .widget<AnimatedOpacity>(find.byKey(const ValueKey('original-overlay')))
         .opacity;
@@ -338,7 +355,7 @@ void main() {
         // the first use dismisses the hint line; switching itself moves nothing
         final afterHint = tester.getSize(find.byType(DiagramBlock)).height;
         expect(afterHint, lessThan(blockHeight));
-        await tester.tap(find.text('Leído'));
+        await tester.tap(find.byKey(const ValueKey('compare')));
         await tester.pumpAndSettle();
         expect(overlay(tester), 0);
         expect(tester.getSize(find.byType(DiagramBlock)).height, afterHint);
@@ -375,7 +392,7 @@ void main() {
       },
     );
 
-    testWidgets('the number is an enamel plate, with the status beside it', (
+    testWidgets('the number is a printed numeral, with the status beside it', (
       tester,
     ) async {
       await _home(tester, [
@@ -383,22 +400,29 @@ void main() {
         board(endgame),
       ]);
       final first = find.byType(DiagramBlock).first;
-      final plate = find.descendant(
+      final numeral = find.descendant(
         of: first,
-        matching: find.byType(EnamelPlate),
+        matching: find.byType(DiagramNumber),
       );
-      expect(plate, findsOneWidget);
-      expect(find.text('DIAGRAMA'), findsNWidgets(2));
-      expect(tester.widget<EnamelPlate>(plate).number, 1);
-      // the status line sits to the right of the plate, centred on it
+      expect(numeral, findsOneWidget);
+      expect(tester.widget<DiagramNumber>(numeral).number, 1);
+      // one ruled line: number | what to look at | remove
       final review = tester.getRect(
         find.descendant(
           of: first,
           matching: find.byKey(const ValueKey('review-doubtful')),
         ),
       );
-      expect(review.left, greaterThan(tester.getRect(plate).right));
-      expect(review.center.dy, closeTo(tester.getRect(plate).center.dy, 3));
+      final remove = tester.getRect(
+        find.descendant(
+          of: first,
+          matching: find.byKey(const ValueKey('remove-diagram')),
+        ),
+      );
+      expect(review.left, greaterThanOrEqualTo(tester.getRect(numeral).right));
+      expect(review.right, lessThanOrEqualTo(remove.left));
+      expect(review.center.dy, closeTo(tester.getRect(numeral).center.dy, 3));
+      expect(find.text('DIAGRAMA'), findsNothing, reason: 'no plate caption');
     });
 
     testWidgets('a long press dismisses the hint too', (tester) async {
@@ -508,9 +532,11 @@ void main() {
           tester.widget<BoardView>(find.byType(BoardView).first).blackAtBottom,
           isFalse,
         );
-        IconButton flip() =>
-            tester.widget<IconButton>(find.byKey(const ValueKey('flip')));
-        expect(flip().isSelected, isFalse);
+        Tool flip() => tester
+            .widget<ToolRow>(inFirstBlock(find.byType(ToolRow)))
+            .tools
+            .firstWhere((t) => t.id == 'flip');
+        expect(flip().toggled, isFalse);
 
         await tester.tap(find.byTooltip('Ver desde las negras'));
         await tester.pumpAndSettle();
@@ -520,7 +546,7 @@ void main() {
           tester.widget<BoardView>(find.byType(BoardView).first).blackAtBottom,
           isTrue,
         );
-        expect(flip().isSelected, isTrue);
+        expect(flip().toggled, isTrue);
 
         await tester.tap(find.byTooltip('Ver desde las blancas'));
         await tester.pumpAndSettle();
@@ -529,43 +555,47 @@ void main() {
           tester.widget<BoardView>(find.byType(BoardView).first).blackAtBottom,
           isFalse,
         );
-        expect(flip().isSelected, isFalse);
+        expect(flip().toggled, isFalse);
       },
     );
 
     testWidgets(
-      '"Ver desde las negras" looks unselected when off (no fill) and filled with the secondary container when on',
+      'a cell is bare while off and filled with the primary container while on; Lichess is the filled one',
       (tester) async {
+        final handle = tester.ensureSemantics();
         await _home(tester, [board(middlegame)]);
         final flip = find.byKey(const ValueKey('flip'));
         final scheme = Theme.of(tester.element(flip)).colorScheme;
-        Color? fill() => tester
-            .widget<Material>(
-              find.descendant(of: flip, matching: find.byType(Material)).first,
-            )
-            .color;
-        // a standard IconButton: the toggle state is its isSelected
-        expect(tester.widget<IconButton>(flip).isSelected, isFalse);
-        expect(fill(), isNot(scheme.secondaryContainer));
-        expect(fill()?.a ?? 0, 0, reason: 'transparent while off');
-        // "Ajustar recorte" beside it has the same bare look
-        final crop = find.byKey(const ValueKey('adjust-crop'));
+        Color? fill(String id) {
+          final ink = tester.widget<Ink>(
+            find
+                .ancestor(
+                  of: find.byKey(ValueKey(id)),
+                  matching: find.byType(Ink),
+                )
+                .first,
+          );
+          return (ink.decoration as BoxDecoration?)?.color;
+        }
+
+        expect(fill('flip'), isNull);
+        expect(fill('adjust-crop'), isNull);
+        expect(fill('lichess'), scheme.primary);
         expect(
-          tester
-              .widget<Material>(
-                find
-                    .descendant(of: crop, matching: find.byType(Material))
-                    .first,
-              )
-              .color
-              ?.a,
-          fill()?.a,
+          tester.getSemantics(flip),
+          isSemantics(
+            isButton: true,
+            hasToggledState: true,
+            isToggled: false,
+            hasTapAction: true,
+          ),
         );
 
         await tester.tap(flip);
         await tester.pumpAndSettle();
-        expect(tester.widget<IconButton>(flip).isSelected, isTrue);
-        expect(fill(), scheme.secondaryContainer);
+        expect(fill('flip'), scheme.primaryContainer);
+        expect(tester.getSemantics(flip), isSemantics(isToggled: true));
+        handle.dispose();
       },
     );
 
@@ -602,6 +632,7 @@ void main() {
         expect(find.text('Copiar PGN'), findsOneWidget);
         expect(find.text('Compartir como texto'), findsOneWidget);
         expect(find.text('Compartir como archivo .pgn'), findsOneWidget);
+        expect(find.text('Copiar FEN'), findsOneWidget);
         await tester.tap(find.text('Compartir como texto'));
         await tester.pumpAndSettle();
         expect(
@@ -667,15 +698,17 @@ void main() {
     );
 
     testWidgets(
-      'every moved action has a tooltip, is 48 dp and works from the keyboard',
+      'every action has a tooltip, is 48 dp and works from the keyboard',
       (tester) async {
         final home = await _home(tester, [board(middlegame, crop: true)]);
         for (final tip in [
-          'Ajustar recorte',
+          'Ver el original de la captura',
           'Ver desde las negras',
+          'Ajustar recorte',
+          'Añadir jugadas y texto',
           'Compartir o copiar PGN',
+          'Analizar en Lichess',
           'Quitar diagrama',
-          'Copiar FEN',
         ]) {
           final f = inFirstBlock(find.byTooltip(tip));
           expect(f, findsOneWidget, reason: tip);
@@ -683,17 +716,30 @@ void main() {
           expect(size.width, greaterThanOrEqualTo(48), reason: tip);
           expect(size.height, greaterThanOrEqualTo(48), reason: tip);
         }
-        await pressByKeyboard(tester, 'Copiar FEN');
+        await pressByKeyboard(tester, 'Compartir o copiar PGN');
         await tester.pumpAndSettle();
-        expect(home.clipboard, home.session.diagrams.single.fen);
+        expect(find.text('Compartir como texto'), findsOneWidget);
+        await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+        await tester.pumpAndSettle();
         await pressByKeyboard(tester, 'Quitar diagrama');
         await tester.pumpAndSettle();
         expect(home.session.diagramCount, 0);
       },
     );
 
+    testWidgets('on a computer the row also copies the FEN', (tester) async {
+      final home = await _home(tester, [board(middlegame)], canShare: false);
+      final d = home.session.diagrams.single;
+      final fen = inFirstBlock(find.byTooltip('Copiar FEN'));
+      expect(tester.getSize(fen).width, greaterThanOrEqualTo(48));
+      await pressByKeyboard(tester, 'Copiar FEN');
+      await tester.pumpAndSettle();
+      expect(home.clipboard, d.fen);
+      expect(find.text('FEN copiado'), findsOneWidget);
+    });
+
     testWidgets(
-      'the comparator row keeps the icons beside the segmented control at 360 dp and 1.3x text',
+      'the six actions stay whole at 360 dp and 1.3x text, in one row or two',
       (tester) async {
         final home = Home(
           sessionWith({
@@ -702,13 +748,27 @@ void main() {
         );
         await home.pump(tester, size: const Size(360, 2400), textScale: 1.3);
         await home.addCapture(tester);
-        final segmented = tester.getRect(find.byType(SegmentedButton<bool>));
-        final crop = tester.getRect(find.byTooltip('Ajustar recorte'));
-        final flip = tester.getRect(find.byTooltip('Ver desde las negras'));
-        expect(crop.center.dy, closeTo(segmented.center.dy, 8));
-        expect(flip.center.dy, closeTo(segmented.center.dy, 8));
-        expect(segmented.right, lessThanOrEqualTo(crop.left + 0.5));
-        expect(crop.right, lessThanOrEqualTo(flip.left + 0.5));
+        final rows = <double>{};
+        for (final label in [
+          'Original',
+          'Voltear',
+          'Recorte',
+          'Jugadas',
+          'PGN',
+          'Lichess',
+        ]) {
+          final text = inFirstBlock(find.text(label));
+          final paragraph = tester.renderObject<RenderParagraph>(text);
+          expect(
+            paragraph.size.width + 0.5,
+            greaterThanOrEqualTo(
+              paragraph.getMaxIntrinsicWidth(double.infinity),
+            ),
+            reason: '$label is cut',
+          );
+          rows.add(tester.getCenter(text).dy.roundToDouble());
+        }
+        expect(rows.length, inInclusiveRange(1, 2));
         expect(tester.takeException(), isNull);
       },
     );
@@ -720,7 +780,7 @@ void main() {
       (tester) async {
         final home = await _home(tester, [board(middlegame)]);
         final d = home.session.diagrams.single..turn = 'b';
-        await tester.tap(find.text('Analizar en Lichess'));
+        await tester.tap(find.byTooltip('Analizar en Lichess'));
         await tester.pumpAndSettle();
         expect(home.opened.single, lichessAnalysisUri(d.fen));
         expect(find.textContaining('No se pudo abrir Lichess'), findsNothing);
@@ -733,7 +793,7 @@ void main() {
         final home = await _home(tester, [board(middlegame)]);
         home.openResult = false;
         final d = home.session.diagrams.single;
-        await tester.tap(find.text('Analizar en Lichess'));
+        await tester.tap(find.byTooltip('Analizar en Lichess'));
         await tester.pumpAndSettle();
         expect(home.clipboard, lichessAnalysisUri(d.fen).toString());
         expect(
@@ -745,54 +805,43 @@ void main() {
       },
     );
 
-    testWidgets('the FEN line and its 48 dp copy button copy the FEN', (
-      tester,
-    ) async {
+    testWidgets('the share sheet shows the FEN and copies it', (tester) async {
       final home = await _home(tester, [board(middlegame)]);
       final d = home.session.diagrams.single;
-      expect(find.text('Copiar FEN'), findsNothing, reason: 'no text button');
-      await tester.tap(find.byTooltip('Copiar FEN'));
+      // nothing of it on the block itself
+      expect(find.byKey(const ValueKey('fen-line')), findsNothing);
+      expect(find.text(d.fen), findsNothing);
+
+      Future<void> open() async {
+        await tester.tap(inFirstBlock(find.byTooltip('Compartir o copiar PGN')));
+        await tester.pumpAndSettle();
+      }
+
+      await open();
+      final line = tester.widget<Text>(find.byKey(const ValueKey('fen-line')));
+      expect(line.data, d.fen);
+      expect(line.style!.fontFamily, 'JetBrainsMono');
+      await tester.tap(find.byKey(const ValueKey('copy-fen')));
       await tester.pumpAndSettle();
       expect(home.clipboard, d.fen);
       expect(find.text('FEN copiado'), findsOneWidget);
 
       home.clipboard = null;
-      await tester.tap(find.byKey(const ValueKey('fen-line')));
-      await tester.pumpAndSettle();
-      expect(home.clipboard, d.fen);
-
-      home.clipboard = null;
-      await tester.longPress(find.byKey(const ValueKey('fen-line')));
+      await open();
+      await tester.longPress(find.byKey(const ValueKey('copy-fen')));
       await tester.pumpAndSettle();
       expect(home.clipboard, d.fen);
     });
-
-    testWidgets(
-      'the FEN line is one line of mono text with a "FEN: …" semantics label',
-      (tester) async {
-        final home = await _home(tester, [board(middlegame)]);
-        final d = home.session.diagrams.single;
-        final text = tester.widget<Text>(
-          find.descendant(
-            of: find.byKey(const ValueKey('fen-line')),
-            matching: find.byType(Text),
-          ),
-        );
-        expect(text.maxLines, 1);
-        expect(text.overflow, TextOverflow.ellipsis);
-        expect(text.style!.fontFamily, 'JetBrainsMono');
-        expect(find.bySemanticsLabel('FEN: ${d.fen}'), findsOneWidget);
-      },
-    );
   });
 
   group('header', () {
-    testWidgets('nothing in the status when the reading is fine', (
+    testWidgets('a reading with nothing to check says so', (
       tester,
     ) async {
       await _home(tester, [board(endgame)]);
       expect(find.textContaining('dudosa'), findsNothing);
       expect(find.textContaining('imposible'), findsNothing);
+      expect(find.text('Nada por revisar'), findsOneWidget);
     });
 
     testWidgets('doubtful squares: warning icon, count and the review entry', (
@@ -810,7 +859,8 @@ void main() {
         findsNWidgets(2),
         reason: 'warning and chevron',
       );
-      expect(find.text('Revisar dudosas'), findsOneWidget);
+      expect(find.text('Revisar'), findsOneWidget);
+      expect(find.text('Nada por revisar'), findsNothing);
     });
 
     testWidgets(

@@ -1,12 +1,11 @@
 // Contrast is verified in code for both brightnesses (WCAG 2.x), the board squares are checked against the pieces
-// drawn on them, and the shapes of the component themes are checked against the spec (6 dp, no capsules).
+// drawn on them, and the shapes of the component themes are checked against the spec (4 dp, no capsules).
 import 'dart:io';
 import 'dart:ui' as ui;
 
 import 'package:chessboard_pgn/src/settings.dart';
 import 'package:chessboard_pgn/src/ui/board.dart';
 import 'package:chessboard_pgn/src/ui/color_math.dart';
-import 'package:chessboard_pgn/src/ui/plate.dart';
 import 'package:chessboard_pgn/src/ui/theme.dart';
 import 'package:chessboard_pgn/src/ui/tokens.dart';
 import 'package:flutter/services.dart';
@@ -14,92 +13,102 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() {
-  test('Barlow really has tabular figures: 1111 and 8888 are equally wide only with them', () async {
+  test('the bundled fonts have tabular figures: 1111 and 8888 are equally wide only with them', () async {
     TestWidgetsFlutterBinding.ensureInitialized();
-    await (FontLoader('Barlow')..addFont(
-          Future.value(
-            ByteData.sublistView(
-              File('assets/fonts/Barlow-Regular.ttf').readAsBytesSync(),
-            ),
-          ),
-        ))
-        .load();
-    double width(String s, List<ui.FontFeature> f) => (TextPainter(
-      text: TextSpan(
-        text: s,
-        style: TextStyle(fontFamily: 'Barlow', fontSize: 20, fontFeatures: f),
-      ),
-      textDirection: TextDirection.ltr,
-    )..layout()).width;
-    expect(width('1111', const []), isNot(closeTo(width('8888', const []), 1)));
-    expect(
-      width('1111', tabularFigures),
-      closeTo(width('8888', tabularFigures), 0.01),
-    );
+    for (final (family, file) in [
+      ('SchibstedGrotesk', 'assets/fonts/SchibstedGrotesk-Regular.ttf'),
+      ('Literata', 'assets/fonts/Literata-Bold.ttf'),
+    ]) {
+      await (FontLoader(family)..addFont(
+            Future.value(ByteData.sublistView(File(file).readAsBytesSync())),
+          ))
+          .load();
+      double width(String s, List<ui.FontFeature> f) => (TextPainter(
+        text: TextSpan(
+          text: s,
+          style: TextStyle(fontFamily: family, fontSize: 20, fontFeatures: f),
+        ),
+        textDirection: TextDirection.ltr,
+      )..layout()).width;
+      expect(
+        width('1111', const []),
+        isNot(closeTo(width('8888', const []), 1)),
+        reason: family,
+      );
+      expect(
+        width('1111', tabularFigures),
+        closeTo(width('8888', tabularFigures), 0.01),
+        reason: family,
+      );
+    }
   });
 
-  test('numerals and counters request tabular figures', () {
-    final t = buildTheme(stones.first, Brightness.light);
-    expect(t.extension<AppTheme>()!.numeral.fontFeatures, tabularFigures);
-    expect(t.textTheme.labelSmall!.fontFeatures, tabularFigures);
-    expect(t.textTheme.labelLarge!.fontFeatures, tabularFigures);
+  test('numerals and field names request tabular figures', () {
+    final t = buildTheme(boardInks.first, Brightness.light);
+    final app = t.extension<AppTheme>()!;
+    expect(app.numeral.fontFeatures, tabularFigures);
+    expect(app.eyebrow.fontFeatures, tabularFigures);
+    // counters ask for it themselves; sentences and labels do not (the period of "Guardar .pgn" would widen)
     expect(t.textTheme.bodyMedium!.tabular.fontFeatures, tabularFigures);
+    expect(t.textTheme.labelLarge!.fontFeatures, isNull);
   });
 
-  test('type: Barlow everywhere, Barlow Condensed for masthead, numerals and plates, Mono for data', () {
-    final t = buildTheme(stones.first, Brightness.light);
+  test('type: Literata for headings and numbers, Schibsted Grotesk to read and press, condensed for tools', () {
+    final t = buildTheme(boardInks.first, Brightness.light);
     final app = t.extension<AppTheme>()!;
     final text = t.textTheme;
     for (final s in [
       text.displayLarge, text.displayMedium, text.displaySmall, //
       text.headlineLarge, text.headlineMedium, text.headlineSmall,
-      text.titleLarge, text.titleMedium, text.titleSmall,
+      text.titleLarge,
+    ]) {
+      expect(s!.fontFamily, 'Literata');
+    }
+    for (final s in [
+      text.titleMedium, text.titleSmall, //
       text.bodyLarge, text.bodyMedium, text.bodySmall,
       text.labelLarge, text.labelMedium, text.labelSmall,
     ]) {
-      expect(s!.fontFamily, 'Barlow');
+      expect(s!.fontFamily, 'SchibstedGrotesk');
     }
     expect(
       text.labelLarge!.fontWeight,
       FontWeight.w600,
       reason: 'button labels',
     );
-    for (final s in [
-      app.masthead,
-      app.numeral,
-      app.plateLabel,
-      app.plateCaption,
-    ]) {
-      expect(s.fontFamily, 'BarlowCondensed');
+    for (final s in [app.masthead, app.numeral]) {
+      expect(s.fontFamily, 'Literata');
+    }
+    for (final s in [app.tool, app.eyebrow]) {
+      expect(s.fontFamily, 'SofiaSansCondensed');
     }
     expect(app.mono.fontFamily, 'JetBrainsMono');
-    expect(t.appBarTheme.titleTextStyle!.fontFamily, 'BarlowCondensed');
+    expect(t.appBarTheme.titleTextStyle!.fontFamily, 'Literata');
   });
 
-  test('the stone table matches the ids of the settings and the spec', () {
-    expect([for (final s in stones) s.id], stoneIds);
-    expect(stoneById('nope').id, defaultStoneId);
-    expect(stones.first.id, 'serpentina');
-    expect(stones.map((s) => s.name), [
-      'Serpentina',
-      'Pizarra',
-      'Rojo Alicante',
-      'Nogal',
-      'Granito',
+  test('the ink table matches the ids of the settings and the spec', () {
+    expect([for (final i in boardInks) i.id], inkIds);
+    expect(boardInkById('nope').id, defaultInkId);
+    expect(boardInks.first.id, 'azul');
+    expect(boardInks.map((i) => i.name), [
+      'Azul',
+      'Verde',
+      'Sepia',
+      'Rojo',
+      'Grafito',
     ]);
-    // spec values (docs/ux-spec.md); only alicante and nogal dark squares moved, to reach L* 55
-    expect(stoneById('serpentina').lightSquare, const Color(0xFFE8E1CD));
-    expect(stoneById('serpentina').darkSquare, const Color(0xFF76927F));
-    expect(stoneById('pizarra').darkSquare, const Color(0xFF7D8590));
-    expect(stoneById('alicante').lightSquare, const Color(0xFFEADFCC));
-    expect(stoneById('nogal').lightSquare, const Color(0xFFEBD9B8));
-    expect(stoneById('granito').darkSquare, const Color(0xFF8F918C));
+    // spec values (docs/ux-spec.md)
+    expect(boardInkById('azul').darkSquare, const Color(0xFF7D8DC0));
+    expect(boardInkById('verde').darkSquare, const Color(0xFF749A74));
+    expect(boardInkById('sepia').darkSquare, const Color(0xFFA8855B));
+    expect(boardInkById('rojo').darkSquare, const Color(0xFFB97872));
+    expect(boardInkById('grafito').darkSquare, const Color(0xFF878C96));
   });
 
   for (final brightness in Brightness.values) {
     final label = brightness.name;
     group(label, () {
-      final theme = buildTheme(stones.first, brightness);
+      final theme = buildTheme(boardInks.first, brightness);
       final s = theme.colorScheme;
       final app = theme.extension<AppTheme>()!;
       void atLeast(String what, Color fg, Color bg, double min) {
@@ -112,21 +121,24 @@ void main() {
 
       test('the scheme is the palette of the spec', () {
         if (brightness == Brightness.light) {
-          expect(s.primary, const Color(0xFF1F5C46));
-          expect(s.onPrimary, const Color(0xFFF4F1E8));
-          expect(s.surface, const Color(0xFFECE8DF));
-          expect(s.surfaceContainerLow, const Color(0xFFE0DBCD));
-          expect(s.onSurface, const Color(0xFF1D2520));
-          expect(s.error, const Color(0xFFA3402A));
+          expect(s.primary, const Color(0xFF2440B3)); // ballpoint blue
+          expect(s.onPrimary, const Color(0xFFFFFFFF));
+          expect(s.surface, const Color(0xFFF4F6FB)); // cool paper
+          expect(s.surfaceContainerLow, const Color(0xFFFFFFFF)); // sheets
+          expect(s.onSurface, const Color(0xFF141A30));
+          expect(s.error, const Color(0xFFB3261E));
           expect(app.warningMark, const Color(0xFFD98E00));
+          expect(app.warningContainer, const Color(0xFFFFE27A)); // highlighter
+          expect(app.rule, const Color(0xFF141A30));
         } else {
-          expect(s.surface, const Color(0xFF0F1411));
-          expect(s.surfaceContainerLow, const Color(0xFF181F1B));
-          expect(s.onSurface, const Color(0xFFE4E8E0));
-          expect(s.onSurfaceVariant, const Color(0xFFA9B3AA));
-          expect(s.error, const Color(0xFFD9694C));
+          expect(s.primary, const Color(0xFFAEBBFF));
+          expect(s.surface, const Color(0xFF0E1220)); // navy desk
+          expect(s.surfaceContainerLow, const Color(0xFF161B2E));
+          expect(s.onSurface, const Color(0xFFE8EBF7));
+          expect(s.onSurfaceVariant, const Color(0xFFACB4D0));
+          expect(s.error, const Color(0xFFFF9D93));
           expect(app.warningMark, const Color(0xFFFFB93D));
-          expect(app.shell, const Color(0xFF143E30));
+          expect(app.rule, const Color(0xFF7882A6));
         }
         expect(app.lampGlow, brightness == Brightness.dark);
       });
@@ -221,23 +233,31 @@ void main() {
         );
       });
 
-      test('plate pairs: off-white text and rule on enamel reach 4.5:1', () {
-        atLeast('onPlate/plate', app.onPlate, app.plate, 4.5);
-        atLeast('onShell/shell', app.onShell, app.shell, 4.5);
-        // the enamel stands out from the page (the rule completes it)
-        atLeast('plate/surface', app.plate, s.surface, 2.5);
+      test('the main actions: white on blue, and the FAB is one of them', () {
+        atLeast('onPrimary/primary', s.onPrimary, s.primary, 4.5);
+        // the filled blue stands out from the page and from a sheet
+        atLeast('primary/surface', s.primary, s.surface, 4.5);
         atLeast(
-          'plate/surfaceContainerLow',
-          app.plate,
+          'primary/surfaceContainerLow',
+          s.primary,
           s.surfaceContainerLow,
-          2.5,
+          4.5,
         );
         final fab = theme.floatingActionButtonTheme;
-        expect(fab.backgroundColor, app.plate);
-        expect(fab.foregroundColor, app.onPlate);
+        expect(fab.backgroundColor, s.primary);
+        expect(fab.foregroundColor, s.onPrimary);
       });
 
-      test('app bar pairs reach 4.5:1', () {
+      test('the selected state is readable, segment and chip', () {
+        atLeast(
+          'selected ink/fill',
+          selectedInk(s),
+          selectedFill(s),
+          4.5,
+        );
+      });
+
+      test('app bar pairs reach 4.5:1 and a rule closes it', () {
         final bar = theme.appBarTheme;
         atLeast(
           'appbar fg/bg',
@@ -245,11 +265,11 @@ void main() {
           bar.backgroundColor!,
           4.5,
         );
-        expect(bar.backgroundColor, app.shell);
-        expect(
-          bar.backgroundColor,
-          brightness == Brightness.light ? s.primary : s.primaryContainer,
-        );
+        expect(bar.backgroundColor, s.surface);
+        final shape = bar.shape! as Border;
+        expect(shape.bottom.color, app.rule);
+        expect(shape.bottom.width, 2);
+        atLeast('rule/surface', app.rule, s.surface, 3);
       });
 
       test('chip labels, check marks and tonal button labels reach 4.5:1', () {
@@ -282,11 +302,11 @@ void main() {
         }
         atLeast(
           'chip rule/surfaceContainerLow',
-          chip.side!.color,
+          WidgetStateProperty.resolveAs<BorderSide?>(chip.side, plain)!.color,
           s.surfaceContainerLow,
           3,
         );
-        // FilledButton.tonal and the selected segment: onSecondaryContainer on secondaryContainer
+        // FilledButton.tonal: onSecondaryContainer on secondaryContainer
         atLeast(
           'tonal label/fill',
           s.onSecondaryContainer,
@@ -310,7 +330,7 @@ void main() {
         atLeast('hairline/mark', BoardMarks.doubtEdge, app.warningMark, 3);
       });
 
-      test('shapes: 6 dp controls, 10 dp containers, no capsule anywhere', () {
+      test('shapes: 4 dp controls, 8 dp containers, no capsule anywhere', () {
         RoundedRectangleBorder rr(OutlinedBorder? b) {
           expect(b, isA<RoundedRectangleBorder>());
           return b! as RoundedRectangleBorder;
@@ -351,30 +371,28 @@ void main() {
         expect((sheet.borderRadius as BorderRadius).bottomLeft.x, 0);
         final input = theme.inputDecorationTheme.border! as OutlineInputBorder;
         expect(input.borderRadius.topLeft.x, Corner.control);
-        final fab = theme.floatingActionButtonTheme.shape;
-        expect(fab, isA<PlateBorder>());
-        expect((fab! as PlateBorder).radius, 6);
-        expect(Corner.control, 6);
-        expect(Corner.container, 10);
+        expect(radius(theme.floatingActionButtonTheme.shape), Corner.control);
+        expect(Corner.control, 4);
+        expect(Corner.container, 8);
         // elevation 0 everywhere
         expect(theme.floatingActionButtonTheme.elevation, 0);
         expect(theme.appBarTheme.elevation, 0);
         expect(theme.popupMenuTheme.elevation, 0);
       });
 
-      test('the selected segment is a filled stone with strong text', () {
+      test('the selected segment is tinted blue with strong text', () {
         final st = theme.segmentedButtonTheme.style!;
         const on = {WidgetState.selected};
-        expect(st.backgroundColor!.resolve(on), s.secondaryContainer);
-        expect(st.foregroundColor!.resolve(on), s.onSecondaryContainer);
+        expect(st.backgroundColor!.resolve(on), selectedFill(s));
+        expect(st.foregroundColor!.resolve(on), selectedInk(s));
         expect(st.textStyle!.resolve(on)!.fontWeight, FontWeight.w700);
-        expect(st.side!.resolve(const {})!.width, 1);
+        expect(st.side!.resolve(const {})!.width, 1.5);
         expect(st.side!.resolve(const {})!.color, s.outline);
       });
     });
   }
 
-  for (final stone in stones) {
+  for (final stone in boardInks) {
     group('${stone.id} board', () {
       test('the dark square is a mid tone', () {
         final l = lightnessOf(stone.darkSquare);
@@ -409,10 +427,15 @@ void main() {
         );
       });
 
-      test('the hatching of the printed style is black on white paper', () {
+      test('printed: black on white paper; hatched: the ink on white paper', () {
         final app = buildTheme(stone, Brightness.light).extension<AppTheme>()!;
         expect(app.boardHatch, BoardMarks.pieceBlack);
         expect(app.boardPaper, BoardMarks.paper);
+        expect(
+          contrastRatio(app.boardDark, BoardMarks.paper),
+          greaterThanOrEqualTo(3),
+          reason: 'the coloured hatch reads on the paper',
+        );
       });
 
       test('the selection ring keeps 3:1 against both squares', () {
@@ -439,7 +462,7 @@ void main() {
     testWidgets(
       'rendered chips and tonal button are legible (${brightness.name})',
       (tester) async {
-        final theme = buildTheme(defaultStone, brightness);
+        final theme = buildTheme(defaultBoardInk, brightness);
         final s = theme.colorScheme;
         await tester.pumpWidget(
           MaterialApp(
@@ -470,7 +493,7 @@ void main() {
         Color colorOf(String text) =>
             DefaultTextStyle.of(tester.element(find.text(text))).style.color!;
         expect(
-          contrastRatio(colorOf('Sí'), s.secondaryContainer),
+          contrastRatio(colorOf('Sí'), selectedFill(s)),
           greaterThanOrEqualTo(4.5),
         );
         expect(
@@ -481,7 +504,7 @@ void main() {
           contrastRatio(colorOf('Tonal'), s.secondaryContainer),
           greaterThanOrEqualTo(4.5),
         );
-        // none of them is a capsule: 6 dp corners
+        // none of them is a capsule: 4 dp corners
         final tonal = tester.widget<Material>(
           find.descendant(
             of: find.byType(FilledButton),

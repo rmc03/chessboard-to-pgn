@@ -75,7 +75,7 @@ Future<Color> _previewPixel(WidgetTester tester, int square) async {
   );
 }
 
-/// The most frequent colour of square [square] of the preview: the stone under its faint speckle.
+/// The most frequent colour of square [square] of the preview: the hatch of a hatched square.
 Future<Color> _dominant(WidgetTester tester, int square) async {
   final board = tester.getRect(find.byType(BoardView).first);
   final layout = BoardLayout(
@@ -151,63 +151,69 @@ void main() {
   );
 
   testWidgets(
-    'stone: choosing a swatch lays the board and the preview in it, and marks it with a check',
+    'ink: choosing a swatch prints the board and the preview in it, and marks it with a check',
     (tester) async {
       final (settings, prefs) = await _pump(tester);
-      expect(find.text('Piedra'), findsWidgets);
-      expect(settings.stoneId, 'serpentina');
-      expect(checkIn('Serpentina'), findsOneWidget);
-      for (final s in stones) {
-        expect(
-          find.text(s.name),
-          findsOneWidget,
-          reason: 'five named swatches',
-        );
+      expect(find.text('Tinta del tablero'), findsOneWidget);
+      expect(settings.inkId, 'azul');
+      expect(checkIn('Azul'), findsOneWidget);
+      for (final i in boardInks) {
+        expect(find.text(i.name), findsOneWidget, reason: 'five named swatches');
       }
-      expect(find.byType(StoneSample), findsNWidgets(5));
-      await tester.tap(find.text('Rojo Alicante'));
+      expect(find.byType(InkSample), findsNWidgets(5));
+      await tester.tap(find.text('Rojo'));
       await tester.pump(); // settings applied, theme animation under way
-      expect(settings.stoneId, 'alicante');
+      expect(settings.inkId, 'rojo');
       await tester.pump(const Duration(milliseconds: 400));
       final app = AppTheme.of(tester.element(find.byType(BoardView).first));
-      expect(app.stone.id, 'alicante');
+      expect(app.ink.id, 'rojo');
       expect(
         Theme.of(tester.element(find.byType(Scaffold)))
             .appBarTheme
             .backgroundColor,
         buildTheme(
-          stoneById('serpentina'),
+          boardInkById('azul'),
           Brightness.light,
         ).appBarTheme.backgroundColor,
-        reason: 'the shell stays park-bench green: only the board changes',
+        reason: 'the page stays paper: only the board changes',
       );
-      expect(checkIn('Rojo Alicante'), findsOneWidget);
-      expect(checkIn('Serpentina'), findsNothing);
-      // the preview's squares carry the new stone (the speckle is faint: look for the colour of the square)
-      expect(await _dominant(tester, 16), stoneById('alicante').lightSquare);
-      expect(prefs.getString('settings.stoneId'), 'alicante');
+      expect(checkIn('Rojo'), findsOneWidget);
+      expect(checkIn('Azul'), findsNothing);
+      expect(
+        await _previewPixel(tester, 16),
+        boardInkById('rojo').lightSquare,
+      );
+      // the key keeps its old name so choices made before are found
+      expect(prefs.getString('settings.stoneId'), 'rojo');
     },
   );
 
   testWidgets('board style and coordinates update the preview', (tester) async {
     final (settings, prefs) = await _pump(tester);
-    final stone = stoneById('serpentina');
-    expect(settings.boardStyle, BoardStyle.stone);
-    // stone: a6 is a light square of the stone, b4 (index 33) a dark one
-    expect(await _dominant(tester, 16), stone.lightSquare);
-    expect(await _dominant(tester, 33), stone.darkSquare);
-
-    await tester.tap(find.text('Liso'));
-    await tester.pump();
+    final ink = boardInkById('azul');
     expect(settings.boardStyle, BoardStyle.flat);
-    expect(await _previewPixel(tester, 16), stone.lightSquare);
-    expect(prefs.getString('settings.boardStyle'), 'flat');
+    // flat: a6 is a light square of the ink, b4 (index 33) a dark one
+    expect(await _previewPixel(tester, 16), ink.lightSquare);
+    expect(await _previewPixel(tester, 33), ink.darkSquare);
+
+    await tester.tap(find.text('Rayado'));
+    await tester.pump();
+    expect(settings.boardStyle, BoardStyle.hatched);
+    expect(await _previewPixel(tester, 16), BoardMarks.paper);
+    expect(await _dominant(tester, 33), ink.darkSquare);
+    expect(prefs.getString('settings.boardStyle'), 'hatched');
 
     await tester.tap(find.text('Impreso'));
     await tester.pump();
     expect(settings.boardStyle, BoardStyle.printed);
     expect(await _previewPixel(tester, 16), BoardMarks.paper);
     expect(prefs.getString('settings.boardStyle'), 'printed');
+
+    await tester.tap(find.text('Liso'));
+    await tester.pump();
+    expect(settings.boardStyle, BoardStyle.flat);
+    expect(await _previewPixel(tester, 33), ink.darkSquare);
+    expect(prefs.getString('settings.boardStyle'), 'flat');
 
     expect(
       tester.widget<BoardView>(find.byType(BoardView).first).showCoordinates,
@@ -226,7 +232,7 @@ void main() {
   });
 
   testWidgets(
-    'no capsule: the segmented buttons and the swatches are 6 dp, the selected segment has no check',
+    'no capsule: the segmented buttons and the swatches are squared, the selected segment has no check',
     (tester) async {
       await _pump(tester);
       final seg = tester.widget<SegmentedButton<BoardStyle>>(
@@ -245,7 +251,7 @@ void main() {
         (theme.segmentedButtonTheme.style!.shape!.resolve(const {})!
                 as RoundedRectangleBorder)
             .borderRadius,
-        BorderRadius.circular(6),
+        BorderRadius.circular(Corner.control),
       );
     },
   );
@@ -348,8 +354,14 @@ void main() {
           byPackage[p] = '${byPackage[p] ?? ''}\n${text(e)}';
         }
       }
-      expect(byPackage['Barlow'], contains('SIL OPEN FONT LICENSE'));
-      expect(byPackage['Barlow Condensed'], contains('SIL OPEN FONT LICENSE'));
+      for (final font in [
+        'Literata',
+        'Schibsted Grotesk',
+        'Sofia Sans Condensed',
+      ]) {
+        expect(byPackage[font], contains('SIL OPEN FONT LICENSE'), reason: font);
+      }
+      expect(byPackage.containsKey('Barlow'), isFalse);
       expect(byPackage.containsKey('Archivo'), isFalse);
       expect(byPackage['JetBrains Mono'], contains('SIL OPEN FONT LICENSE'));
       expect(byPackage['ChessFigures (DejaVu Sans)'], contains('Bitstream'));

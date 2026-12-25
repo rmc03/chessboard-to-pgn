@@ -38,8 +38,8 @@ class CropPalette {
   /// Colour of the active handle halo.
   final Color accent;
 
-  /// The two strokes of the outline: a white casing ([light]) and a park-bench green core ([dark]), so the
-  /// frame shows on white paper (the green) and on dark print (the white).
+  /// The two strokes of the outline: a white casing ([light]) and a ballpoint blue core ([dark]), so the
+  /// frame shows on white paper (the blue) and on dark print (the white).
   final Color light, dark;
 }
 

@@ -13,6 +13,7 @@ import '../export.dart' as exporter;
 import '../locate.dart';
 import '../session.dart';
 import 'icons.dart';
+import 'theme.dart';
 import 'tokens.dart';
 
 /// Where images come from: the gallery. Null when the user cancels.
@@ -251,19 +252,21 @@ class HomeActions extends ChangeNotifier {
     }
   }
 
-  /// Share or copy [pgn]: a small sheet with "Copiar PGN", "Compartir como texto" and "Compartir como archivo
-  /// .pgn". [copied] is what the snackbar says after copying.
+  /// Share or copy [pgn]: a small sheet with "Copiar PGN", "Compartir como texto", "Compartir como archivo .pgn"
+  /// and, for one diagram (with [fen]), "Copiar FEN". [copied] is what the snackbar says after copying the PGN.
   Future<void> sharePgn(
     BuildContext context,
     String pgn, {
     String copied = 'PGN copiado',
+    String? fen,
   }) async {
     final messenger = ScaffoldMessenger.of(context);
     final how = await showModalBottomSheet<_ShareAs>(
       context: context,
       showDragHandle: true,
+      isScrollControlled: true,
       builder: (context) => SafeArea(
-        child: Padding(
+        child: SingleChildScrollView(
           padding: const EdgeInsets.only(bottom: Space.sm),
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -288,6 +291,25 @@ class HomeActions extends ChangeNotifier {
                 subtitle: const Text('Para abrirlo en una app de ajedrez'),
                 onTap: () => Navigator.pop(context, _ShareAs.file),
               ),
+              if (fen != null) ...[
+                const Divider(),
+                ListTile(
+                  key: const ValueKey('copy-fen'),
+                  leading: const AppIcon(AppIcons.copy),
+                  title: const Text('Copiar FEN'),
+                  subtitle: Text(
+                    fen,
+                    key: const ValueKey('fen-line'),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: context.app.mono.copyWith(
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                  onTap: () => Navigator.pop(context, _ShareAs.fen),
+                  onLongPress: () => Navigator.pop(context, _ShareAs.fen),
+                ),
+              ],
             ],
           ),
         ),
@@ -297,6 +319,11 @@ class HomeActions extends ChangeNotifier {
     if (how == _ShareAs.copy) {
       await Clipboard.setData(ClipboardData(text: pgn));
       toast(messenger, copied);
+      return;
+    }
+    if (how == _ShareAs.fen) {
+      await Clipboard.setData(ClipboardData(text: fen!));
+      toast(messenger, 'FEN copiado');
       return;
     }
     try {
@@ -311,4 +338,4 @@ class HomeActions extends ChangeNotifier {
   }
 }
 
-enum _ShareAs { copy, text, file }
+enum _ShareAs { copy, text, file, fen }

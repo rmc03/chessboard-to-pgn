@@ -16,7 +16,7 @@
 //   registerScene(
 //     'diagram_block',                                   // file name stem; use snake_case
 //     (env) => Scaffold(body: MyScreen(session: env.session)),
-//     settings: () => AppSettings(stoneId: 'nogal'),       // optional; the theme mode is set per variant
+//     settings: () => AppSettings(inkId: 'sepia'),         // optional; the theme mode is set per variant
 //     setup: (tester, env) async {                       // optional: interact before the picture is taken
 //       await tester.runAsync(() => env.session.addImage(bytes));
 //       await tester.pump();
@@ -28,8 +28,8 @@
 // The builder receives a [SceneEnv] with the fakes that are also in the `AppScope`: `settings` (in-memory),
 // `session` (a [Session] whose reader returns [fakeBoards]) and `catalog` (the real piece sets, all parsed).
 // The widget it returns is the HOME of a real `ChessPgnApp`, so it gets the real theme, the Spanish
-// localisation, the scope and the system bars handling. Fonts: Barlow, Barlow Condensed, JetBrains Mono and
-// ChessFigures from assets/fonts, Material Icons from the Flutter SDK cache.
+// localisation, the scope and the system bars handling. Fonts: Literata, Schibsted Grotesk, Sofia Sans Condensed,
+// JetBrains Mono and ChessFigures from assets/fonts, Material Icons from the Flutter SDK cache.
 import 'dart:io';
 import 'dart:ui' show ImageByteFormat;
 
@@ -169,15 +169,19 @@ Future<void> loadRealFonts() async {
   }
 
   const dir = 'assets/fonts';
-  await family('Barlow', [
-    '$dir/Barlow-Regular.ttf',
-    '$dir/Barlow-Medium.ttf',
-    '$dir/Barlow-SemiBold.ttf',
-    '$dir/Barlow-Bold.ttf',
+  await family('Literata', [
+    '$dir/Literata-SemiBold.ttf',
+    '$dir/Literata-Bold.ttf',
   ]);
-  await family('BarlowCondensed', [
-    '$dir/BarlowCondensed-SemiBold.ttf',
-    '$dir/BarlowCondensed-Bold.ttf',
+  await family('SchibstedGrotesk', [
+    '$dir/SchibstedGrotesk-Regular.ttf',
+    '$dir/SchibstedGrotesk-Medium.ttf',
+    '$dir/SchibstedGrotesk-SemiBold.ttf',
+    '$dir/SchibstedGrotesk-Bold.ttf',
+  ]);
+  await family('SofiaSansCondensed', [
+    '$dir/SofiaSansCondensed-SemiBold.ttf',
+    '$dir/SofiaSansCondensed-Bold.ttf',
   ]);
   await family('JetBrainsMono', [
     '$dir/JetBrainsMono-Regular.ttf',

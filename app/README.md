@@ -1,12 +1,12 @@
 # App Flutter de prueba (Android + Windows)
 
-App para probar el reconocimiento **100 % en el dispositivo**, con el estilo «Plaza» (tablero de piedra, tema claro y oscuro;
+App para probar el reconocimiento **100 % en el dispositivo**, con el estilo «Planilla» (papel frío, tinta azul y marcador para las dudas; tema claro y oscuro;
 ver [`DESIGN.md`](../DESIGN.md) y [`PRODUCT.md`](../PRODUCT.md) en la raíz):
 
 1. **Elegir captura** (galería en Android, selector de archivos en Windows; Ctrl+O): una captura con varios diagramas,
    una foto de página o un diagrama suelto. Se pueden añadir varias capturas a la misma sesión.
 2. Cada diagrama completo se lee y se muestra como un tablero. Las casillas **poco seguras salen con borde ámbar** y se
-   revisan una a una. **Leído / Original** compara con el recorte (mantén pulsado el tablero para verlo).
+   revisan una a una. **Original** compara con el recorte (también manteniendo pulsado el tablero).
 3. **Toca una casilla** para corregirla. Elige quién mueve y los enroques; verás explicadas las posiciones imposibles.
    Las acciones se deshacen en lugar de pedir confirmación.
 4. **Añadir jugadas y texto** (opcional, por diagrama): nombre del capítulo, texto del libro y la solución tal como está
@@ -17,14 +17,15 @@ ver [`DESIGN.md`](../DESIGN.md) y [`PRODUCT.md`](../PRODUCT.md) en la raíz):
    más el texto y las jugadas en inglés si los hay). Antes de exportar se avisa de los diagramas con dudas o problemas.
 6. **Compartir** (solo Android): hoja de compartir del sistema, como texto, como archivo `.pgn` o **Copiar PGN**. En Windows
    no hay compartir y la barra tiene **Copiar PGN** como botón.
-7. Cada diagrama tiene sus acciones a la vista: Analizar en Lichess, compartir o copiar PGN, copiar FEN, ajustar recorte,
-   ver desde las negras y quitar. **Ajustes**: tema, piedra, estilo, coordenadas y juego de piezas.
+7. Cada diagrama tiene sus acciones a la vista y con nombre: Original, Voltear (ver desde las negras), Recorte, Jugadas,
+   PGN (compartir o copiar; el FEN está en esa hoja y en Windows es un botón) y Lichess; quitar está en su cabecera.
+   **Ajustes**: tema, tinta del tablero, estilo, coordenadas y juego de piezas.
 
 **Recorte a mano.** Si un diagrama no se detecta o se lee mal: **Recortar a mano** (botón de recorte de la captura) abre la imagen a
 pantalla completa con un rectángulo ajustable (arrastra las esquinas o el interior; mejor con un poco de margen: el programa
-se ajusta solo a la cuadrícula dentro del recorte) y añade el tablero leído como un diagrama nuevo. **Ajustar recorte** en una
-tarjeta repite la lectura con otro recorte (parte del rectángulo actual) y sustituye ese diagrama. Si no hay ningún marco, se usa la
-imagen entera como un único tablero (se avisa en la tarjeta). Los tableros cortados por el borde de la pantalla se ignoran:
+se ajusta solo a la cuadrícula dentro del recorte) y añade el tablero leído como un diagrama nuevo. **Recorte** en un
+diagrama repite la lectura con otro recorte (parte del rectángulo actual) y sustituye ese diagrama. Si no hay ningún marco, se usa la
+imagen entera como un único tablero (se avisa en el diagrama). Los tableros cortados por el borde de la pantalla se ignoran:
 desplaza hasta verlos enteros, o recórtalos a mano.
 
 **Casillas tapadas.** En diagramas en blanco y negro, las casillas que quedan bajo algo de color (un botón flotante del
@@ -126,7 +127,8 @@ se instalen sobre las anteriores.** El flujo los usa solo si existen; `android/k
 ## Nombre, icono y versión
 
 Nombre visible «Chess to PGN». Los iconos (Android adaptativo y clásico, Windows `.ico`) salen de `python3 tool/make_icons.py`.
-La versión es la de `pubspec.yaml` (`0.4.0+5` → etiqueta `v0.4.0`); las novedades de cada versión van en `CHANGELOG.md`.
+Las fuentes de la interfaz (Literata, Schibsted Grotesk, Sofia Sans Condensed y JetBrains Mono, todas OFL) se regeneran
+con `python3 tool/make_fonts.py`. La versión es la de `pubspec.yaml` (`0.4.0+5` → etiqueta `v0.4.0`); las novedades de cada versión van en `CHANGELOG.md`.
 
 Las piezas son SVG de cinco juegos incluidos (`assets/pieces/`); el juego tipográfico usa `assets/fonts/ChessFigures.ttf` (solo los 12 trebejos de DejaVu Sans, 5 kB; licencia en
 `assets/fonts/LICENSE-DejaVu.txt`, se regenera con `python3 tool/make_figures_font.py`), no con la fuente del sistema: Android

@@ -2,7 +2,7 @@
 
     python3 tool/make_icons.py        # needs Pillow and the DejaVu Sans font (free licence)
 
-A cream knight on a brown square, the same brown as the app theme.
+A paper-white knight on a square of ballpoint-blue ink, the two colours of the app theme.
 """
 from pathlib import Path
 
@@ -10,7 +10,7 @@ from PIL import Image, ImageDraw, ImageFont
 
 ROOT = Path(__file__).resolve().parents[1]
 FONT = "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
-BROWN, CREAM = (93, 64, 55, 255), (240, 217, 181, 255)  # #5D4037, #F0D9B5
+INK, PAPER = (36, 64, 179, 255), (244, 246, 251, 255)  # #2440B3, #F4F6FB
 KNIGHT = "♞"
 
 
@@ -20,14 +20,14 @@ def knight_layer(size: int, glyph_frac: float) -> Image.Image:
     font = ImageFont.truetype(FONT, int(size * glyph_frac * 1.35))
     d = ImageDraw.Draw(img)
     l, t, r, b = d.textbbox((0, 0), KNIGHT, font=font)
-    d.text(((size - (r - l)) / 2 - l, (size - (b - t)) / 2 - t), KNIGHT, font=font, fill=CREAM)
+    d.text(((size - (r - l)) / 2 - l, (size - (b - t)) / 2 - t), KNIGHT, font=font, fill=PAPER)
     return img
 
 
 def legacy_icon(size: int) -> Image.Image:
     s = size * 4  # draw large, then reduce for clean edges
     img = Image.new("RGBA", (s, s), (0, 0, 0, 0))
-    ImageDraw.Draw(img).rounded_rectangle((0, 0, s - 1, s - 1), radius=int(s * 0.22), fill=BROWN)
+    ImageDraw.Draw(img).rounded_rectangle((0, 0, s - 1, s - 1), radius=int(s * 0.22), fill=INK)
     img.alpha_composite(knight_layer(s, 0.62))
     return img.resize((size, size), Image.LANCZOS)
 
@@ -51,7 +51,7 @@ for density, px in {"mdpi": 48, "hdpi": 72, "xhdpi": 96, "xxhdpi": 144, "xxxhdpi
 (res / "values/ic_launcher_background.xml").write_text(
     '<?xml version="1.0" encoding="utf-8"?>\n'
     '<resources>\n'
-    '    <color name="ic_launcher_background">#5D4037</color>\n'
+    '    <color name="ic_launcher_background">#2440B3</color>\n'
     '</resources>\n')
 
 master = legacy_icon(256)

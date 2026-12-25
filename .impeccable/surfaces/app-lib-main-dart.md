@@ -7,40 +7,36 @@ related_targets: []
 
 # Surface brief: app shell and session (app/lib/main.dart)
 
-Scope: the whole Flutter app (home/session, diagram block, square editor sheet, crop screen, settings).
-Visitor mode: Operate. Audience and jobs: see PRODUCT.md. Full build spec: docs/ux-spec.md.
+Scope: the whole Flutter app (home/session, diagram sheet, square editor, crop screen, settings).
+Visitor mode: Operate. Audience and jobs: see PRODUCT.md. Full build spec: docs/ux-spec.md; visual system: DESIGN.md.
 
 ## Direction contract
 
-THESIS: The diagram list is a row of stone chess tables in a plaza. The app owns the municipal-plaza world (stone,
-park-bench green, enamel plates); it refuses the chess-site arrangement of a grey shell around a flat green board and
-refuses stock Material shapes (stadium buttons, 20 dp outlines).
+THESIS: Each diagram is a ruled sheet of a chess scoresheet, compact enough that the board and every action of it fit
+on a phone screen. It refuses cards on shadows, capsules, overflow menus and the chess-site grey shell around a flat
+green board.
 
-OWN-WORLD: Stone chess tables of Spanish and Latin-American plazas. Limestone ground, park-bench green shell, stone
-boards with a barely visible terrazzo speckle in a polished granite frame, enamel street-name plates (green, inner
-white rule, 6 dp corners) for diagram numbers, capture headers, the FAB and the one primary button per screen.
-Amber (street lamp) only for doubtful, brick only for errors. Night theme = the plaza at night (basalt ground).
-Barlow for UI, Barlow Condensed for plates, numerals and masthead, JetBrains Mono only for FEN/PGN. Standard Material
-3 controls with the plate shape language (6 dp radius, 1 dp outlines, no capsules, no shadows).
+OWN-WORLD: A scoresheet. Cool paper (a navy desk at night), ballpoint blue, a yellow highlighter for the doubtful,
+printed boards (flat, hatched or black-and-white), the hollow and filled squares of who moves. Literata for headings
+and numbers, Schibsted Grotesk for the interface, Sofia Sans Condensed for field names and tool labels, JetBrains Mono
+for FEN/PGN. 4 dp controls, 8 dp containers, no shadows.
 
-STORY: The reader sees each diagram set on its own stone table with a numbered plate, compares it with the original
-crop, fixes a doubtful square in one tap and sends the position to Lichess, a .pgn file or a share target.
+STORY: The reader sees each diagram on its own sheet, compares it with the original, fixes a doubtful square in one tap
+and sends the position to Lichess, a .pgn file or a share target.
 
-FIRST VIEWPORT: Green masthead "Chess to PGN" with settings; the capture header with its small plate "CAPTURA 1" and
-"3 diagramas"; diagram block: enamel plate numeral, status line, Leído/Original segmented control, the stone board
-filling the width, "Mueven blancas / negras" under it, then Analizar en Lichess and Copiar FEN. Plate-shaped FAB
-"Añadir captura"; export bar at the bottom.
+FIRST VIEWPORT: "Chess to PGN" with settings over a heavy rule; the capture row "CAPTURA 1 · 3 diagramas"; the first
+sheet: number, highlighter "2 casillas dudosas · Revisar", remove; the board edge to edge; "Mueven blancas / negras";
+the row Original, Voltear, Recorte, Jugadas, PGN, Lichess. Export bar with count, warnings, save, share and add.
 
-FORM: Plaza stone tables (candidate 7 of 7 on the grounded list, chosen by the owner on the decision page).
-seed:31ddeefe4c10e42b
+FORM: Planilla (chosen over "Informador" and "Nocturno"; replaces "Plaza" at the owner's request, 2026-12-25).
 
-FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, DESIGN.md, and every shipping raster carrying its provenance
+FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, DESIGN.md, and
+every shipping raster carrying its provenance
 
 ## Signature interaction and motion grammar
 
-Plates: diagram numbers, capture headers, FAB and primary button are enamel plates; nothing else carries the inner
-rule. Stone: changing the stone in Ajustes re-lays the board live (200 ms). Comparator: Leído/Original cross-fade
-(150 ms) and press-and-hold peek. No other decorative motion.
+The ruled header with the number and the highlighter; press-and-hold on the board to see the original (150 ms
+cross-fade); the ink and style change the board live (200 ms). No other decorative motion.
 
 ## Unresolved
 

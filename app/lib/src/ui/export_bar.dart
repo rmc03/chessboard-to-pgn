@@ -1,8 +1,9 @@
-// The export bar pinned at the bottom of the session, ONE row: how many diagrams (and how many of them have
-// warnings), "Guardar .pgn", "Compartir" (Android only) or, where there is no share (Windows), "Copiar PGN" and, at the end, "Añadir captura"
-// ([trailing]: the extended plate FAB from 600 dp, a 48 dp plate icon button on a phone), so the one primary
-// action and the exports read as one bar and nothing floats over the blocks. Where the labels do not fit they
-// turn into icon buttons with tooltips (the share label first, then the save label) instead of wrapping.
+// The export bar pinned at the bottom of the session, ONE row under a heavy rule: how many diagrams (and how many
+// of them have warnings), "Guardar .pgn", "Compartir" (Android only) or, where there is no share (Windows), "Copiar
+// PGN" and, at the end, "Añadir captura" ([trailing]: the extended FAB from 600 dp, a 48 dp button on a phone), so
+// the one primary action and the exports read as one bar and nothing floats over the sheets. Where the labels do
+// not fit they turn into icon buttons with tooltips (the share label first, then the save label) instead of
+// wrapping.
 import 'dart:async';
 import 'dart:math' as math;
 
@@ -97,11 +98,12 @@ class ExportBar extends StatelessWidget {
     final canShare = actions.canShare;
 
     return Material(
-      color: scheme.surfaceContainer,
+      color: scheme.surfaceContainerLow,
+      shape: Border(top: BorderSide(color: context.app.rule, width: 2)),
       child: SafeArea(
         top: false,
         child: Padding(
-          padding: EdgeInsets.fromLTRB(gutter, Space.sm, gutter, Space.sm),
+          padding: EdgeInsets.fromLTRB(gutter, Space.sm, gutter, Space.xs + 2),
           child: LayoutBuilder(
             builder: (context, c) {
               // Which labels fit? Measured with the real text scale, so the answer is right at any font size.
@@ -154,7 +156,7 @@ class ExportBar extends StatelessWidget {
                 children: [
                   Expanded(child: summary),
                   if (labelled)
-                    FilledButton.tonalIcon(
+                    OutlinedButton.icon(
                       key: const ValueKey('save-pgn'),
                       style: _compact,
                       onPressed: () => unawaited(actions.saveAll(context)),
@@ -162,7 +164,7 @@ class ExportBar extends StatelessWidget {
                       label: const Text('Guardar .pgn'),
                     )
                   else
-                    IconButton.filledTonal(
+                    IconButton.outlined(
                       key: const ValueKey('save-pgn'),
                       tooltip: 'Guardar .pgn',
                       onPressed: () => unawaited(actions.saveAll(context)),
@@ -234,7 +236,7 @@ class ExportBar extends StatelessWidget {
     final app = context.app;
     final countLine = Semantics(
       liveRegion: true,
-      child: Text(countText, style: theme.textTheme.titleSmall),
+      child: Text(countText, style: theme.textTheme.titleSmall?.tabular),
     );
     if (warnText == null || first == null) {
       return ConstrainedBox(
@@ -252,7 +254,9 @@ class ExportBar extends StatelessWidget {
             warnText,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: theme.textTheme.labelMedium?.copyWith(color: app.warning),
+            style: theme.textTheme.labelMedium?.tabular.copyWith(
+              color: app.warning,
+            ),
           ),
         ),
       ],

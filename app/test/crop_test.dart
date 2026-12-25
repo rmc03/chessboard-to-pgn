@@ -4,8 +4,8 @@ import 'package:chessboard_pgn/src/ui/crop_canvas.dart';
 import 'package:chessboard_pgn/src/ui/crop_controller.dart';
 import 'package:chessboard_pgn/src/ui/crop_geometry.dart';
 import 'package:chessboard_pgn/src/ui/icons.dart';
-import 'package:chessboard_pgn/src/ui/plate.dart';
 import 'package:chessboard_pgn/src/ui/theme.dart';
+import 'package:chessboard_pgn/src/ui/tokens.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -328,7 +328,7 @@ void main() {
     });
 
     testWidgets(
-      'Plaza chrome: AppIcons on the zoom buttons, a plate for "Leer este tablero", basalt behind the picture',
+      'chrome: AppIcons on the zoom buttons, a filled squared "Leer este tablero", a navy desk behind the picture',
       (tester) async {
         await openCrop(tester);
         for (final (key, icon) in [
@@ -350,14 +350,32 @@ void main() {
         final accept = tester.widget<FilledButton>(
           find.byKey(const ValueKey('crop-accept')),
         );
-        expect(accept.style!.shape!.resolve(const {}), isA<PlateBorder>());
+        expect(accept.style, isNull, reason: 'the theme\'s filled button');
+        // (the crop page is pumped under a plain MaterialApp here: ask the app's theme itself)
+        final shape = buildTheme(defaultBoardInk, Brightness.light)
+            .filledButtonTheme
+            .style!
+            .shape!
+            .resolve(const {});
+        expect(
+          (shape! as RoundedRectangleBorder).borderRadius,
+          BorderRadius.circular(Corner.control),
+        );
         final app = AppTheme.of(tester.element(find.byType(CropPage)));
         final palette = tester
             .widget<CropCanvas>(find.byType(CropCanvas))
             .palette;
         expect(palette.canvas, app.stage);
-        expect(palette.dark, app.shell, reason: 'green core of the frame');
-        expect(palette.light, app.onPlate, reason: 'white casing of the frame');
+        expect(
+          palette.dark,
+          BoardMarks.selection,
+          reason: 'blue core of the frame',
+        );
+        expect(
+          palette.light,
+          BoardMarks.paper,
+          reason: 'white casing of the frame',
+        );
       },
     );
 

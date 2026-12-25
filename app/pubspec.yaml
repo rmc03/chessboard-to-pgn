@@ -37,27 +37,35 @@ flutter:
     - assets/pieces/celtic/
     - assets/licenses/
     - assets/fonts/OFL-JetBrainsMono.txt
-    - assets/fonts/OFL-Barlow.txt
+    - assets/fonts/OFL-Literata.txt
+    - assets/fonts/OFL-SchibstedGrotesk.txt
+    - assets/fonts/OFL-SofiaSansCondensed.txt
     - assets/fonts/LICENSE-DejaVu.txt
   fonts:
     - family: ChessFigures
       fonts:
         - asset: assets/fonts/ChessFigures.ttf
-    - family: Barlow
+    - family: Literata
       fonts:
-        - asset: assets/fonts/Barlow-Regular.ttf
-          weight: 400
-        - asset: assets/fonts/Barlow-Medium.ttf
-          weight: 500
-        - asset: assets/fonts/Barlow-SemiBold.ttf
+        - asset: assets/fonts/Literata-SemiBold.ttf
           weight: 600
-        - asset: assets/fonts/Barlow-Bold.ttf
+        - asset: assets/fonts/Literata-Bold.ttf
           weight: 700
-    - family: BarlowCondensed
+    - family: SchibstedGrotesk
       fonts:
-        - asset: assets/fonts/BarlowCondensed-SemiBold.ttf
+        - asset: assets/fonts/SchibstedGrotesk-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/SchibstedGrotesk-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/SchibstedGrotesk-SemiBold.ttf
           weight: 600
-        - asset: assets/fonts/BarlowCondensed-Bold.ttf
+        - asset: assets/fonts/SchibstedGrotesk-Bold.ttf
+          weight: 700
+    - family: SofiaSansCondensed
+      fonts:
+        - asset: assets/fonts/SofiaSansCondensed-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/SofiaSansCondensed-Bold.ttf
           weight: 700
     - family: JetBrainsMono
       fonts:

@@ -306,7 +306,7 @@ void registerHomeScenes() {
     readImage: _read,
     setup: _session(
       [Capture.three],
-      (t) => notes(t, '1... Ra4 2. Tc8', open: true),
+      (t) => notes(t, '1... Ra4 2. Tc2', open: true),
     ),
     desktop: false,
   );
@@ -333,7 +333,10 @@ void registerHomeScenes() {
     (env) => _home(),
     readImage: _read,
     setup: _session([Capture.three], (tester) async {
-      await tester.tap(find.byTooltip('Compartir o copiar PGN').first);
+      final share = find.byTooltip('Compartir o copiar PGN', skipOffstage: false).first;
+      await tester.ensureVisible(share);
+      await tester.pumpAndSettle();
+      await tester.tap(share);
       await tester.pump(const Duration(milliseconds: 400));
     }),
   );

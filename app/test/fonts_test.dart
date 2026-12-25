@@ -11,15 +11,16 @@ const _samples = [
 ];
 
 const _files = {
-  'Barlow': {
-    400: 'Barlow-Regular',
-    500: 'Barlow-Medium',
-    600: 'Barlow-SemiBold',
-    700: 'Barlow-Bold',
+  'Literata': {600: 'Literata-SemiBold', 700: 'Literata-Bold'},
+  'SchibstedGrotesk': {
+    400: 'SchibstedGrotesk-Regular',
+    500: 'SchibstedGrotesk-Medium',
+    600: 'SchibstedGrotesk-SemiBold',
+    700: 'SchibstedGrotesk-Bold',
   },
-  'BarlowCondensed': {
-    600: 'BarlowCondensed-SemiBold',
-    700: 'BarlowCondensed-Bold',
+  'SofiaSansCondensed': {
+    600: 'SofiaSansCondensed-SemiBold',
+    700: 'SofiaSansCondensed-Bold',
   },
   'JetBrainsMono': {400: 'JetBrainsMono-Regular', 500: 'JetBrainsMono-Medium'},
 };
@@ -91,47 +92,63 @@ void main() {
     }
     // Different files give different metrics.
     expect(
-      widths['Barlow-400/0'],
-      isNot(closeTo(widths['Barlow-700/0']!, 0.5)),
+      widths['SchibstedGrotesk-400/0'],
+      isNot(closeTo(widths['SchibstedGrotesk-700/0']!, 0.5)),
     );
     expect(
-      widths['Barlow-500/0'],
-      isNot(closeTo(widths['Barlow-600/0']!, 0.1)),
+      widths['SchibstedGrotesk-500/0'],
+      isNot(closeTo(widths['SchibstedGrotesk-600/0']!, 0.1)),
     );
     expect(
-      widths['BarlowCondensed-700/0']!,
-      lessThan(widths['Barlow-700/0']! * 0.92),
+      widths['Literata-600/0'],
+      isNot(closeTo(widths['Literata-700/0']!, 0.1)),
+    );
+    expect(
+      widths['SofiaSansCondensed-700/0']!,
+      lessThan(widths['SchibstedGrotesk-700/0']! * 0.92),
     );
     expect(
       widths['JetBrainsMono-400/0'],
-      isNot(closeTo(widths['Barlow-400/0']!, 1)),
+      isNot(closeTo(widths['SchibstedGrotesk-400/0']!, 1)),
     );
   });
 
   test(
-    'the old UI face is gone: no Archivo files, entries or licence text',
+    'the faces of earlier designs are gone: no Archivo or Barlow files, entries or licence text',
     () {
       final bundled = Directory('assets/fonts')
           .listSync()
           .map((e) => e.path.split('/').last);
-      expect(
-        bundled.where((f) => f.toLowerCase().contains('archivo')),
-        isEmpty,
-      );
-      expect(
-        File('pubspec.yaml').readAsStringSync().toLowerCase(),
-        isNot(contains('archivo')),
-      );
+      for (final old in ['archivo', 'barlow']) {
+        expect(
+          bundled.where((f) => f.toLowerCase().contains(old)),
+          isEmpty,
+        );
+        expect(
+          File('pubspec.yaml').readAsStringSync().toLowerCase(),
+          isNot(contains(old)),
+        );
+      }
     },
   );
 
-  test('JetBrains Mono is monospaced; Barlow has proportional letters of distinct widths', () {
+  test('every bundled face has its licence next to it', () {
+    final bundled = Directory('assets/fonts')
+        .listSync()
+        .map((e) => e.path.split('/').last)
+        .toList();
+    for (final family in ['Literata', 'SchibstedGrotesk', 'SofiaSansCondensed']) {
+      expect(bundled, contains('OFL-$family.txt'), reason: family);
+    }
+  });
+
+  test('JetBrains Mono is monospaced; Schibsted Grotesk has proportional letters of distinct widths', () {
     final a = _layout('iiiiiiii', 'JetBrainsMono-400', 400).width;
     final b = _layout('WWWWWWWW', 'JetBrainsMono-400', 400).width;
     expect(a, closeTo(b, 0.01));
     expect(a / 8, closeTo(12, 0.5)); // 0.6 em at 20 px
-    final i = _layout('iiiiiiii', 'Barlow-400', 400).width;
-    final m = _layout('WWWWWWWW', 'Barlow-400', 400).width;
+    final i = _layout('iiiiiiii', 'SchibstedGrotesk-400', 400).width;
+    final m = _layout('WWWWWWWW', 'SchibstedGrotesk-400', 400).width;
     expect(m, greaterThan(i * 1.5));
   });
 }

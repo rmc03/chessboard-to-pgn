@@ -4,11 +4,12 @@ import 'package:chessboard_pgn/main.dart';
 import 'package:chessboard_pgn/src/settings.dart';
 import 'package:chessboard_pgn/src/ui/board.dart';
 import 'package:chessboard_pgn/src/ui/icons.dart';
-import 'package:chessboard_pgn/src/ui/plate.dart';
+import 'package:chessboard_pgn/src/ui/marks.dart';
 import 'package:chessboard_pgn/src/ui/pieces.dart';
 import 'package:chessboard_pgn/src/ui/settings_page.dart';
 import 'package:chessboard_pgn/src/ui/theme.dart';
 import 'package:chessboard_pgn/src/ui/tokens.dart';
+import 'package:chessboard_pgn/src/ui/tool_row.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -28,10 +29,10 @@ void registerAllScenes() {
     desktopSize: const Size(1280, 1000),
   );
   registerScene(
-    'settings_nogal_printed',
+    'settings_sepia_printed',
     (env) => const SettingsPage(appVersion: kAppVersion),
     settings: () => AppSettings(
-      stoneId: 'nogal',
+      inkId: 'sepia',
       boardStyle: BoardStyle.printed,
       pieceSetId: 'merida',
     ),
@@ -120,7 +121,7 @@ class _BoardGallery extends StatelessWidget {
           spacing: gap,
           runSpacing: Space.xl,
           children: [
-            for (final stone in stones)
+            for (final ink in boardInks)
               for (final style in BoardStyle.values)
                 SizedBox(
                   width: side,
@@ -128,9 +129,9 @@ class _BoardGallery extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        '${stone.name} · ${switch (style) {
-                          BoardStyle.stone => 'piedra',
+                        '${ink.name} · ${switch (style) {
                           BoardStyle.flat => 'liso',
+                          BoardStyle.hatched => 'rayado',
                           BoardStyle.printed => 'impreso',
                         }}',
                         style: text.labelLarge?.copyWith(
@@ -140,7 +141,7 @@ class _BoardGallery extends StatelessWidget {
                       const SizedBox(height: Space.sm),
                       BoardView.fromGrid(
                         grid: grid,
-                        stone: stone,
+                        ink: ink,
                         style: style,
                         size: side,
                         showCoordinates: true,
@@ -292,9 +293,9 @@ class _TypeSpecimen extends StatelessWidget {
         Row(
           crossAxisAlignment: CrossAxisAlignment.end,
           children: [
-            const EnamelPlate.numeral(12),
+            const DiagramNumber(12),
             const SizedBox(width: Space.md),
-            const EnamelPlate.label('CAPTURA 1'),
+            const Eyebrow('Captura 1'),
             const SizedBox(width: Space.md),
             Text(
               'Chess to PGN',
@@ -391,25 +392,66 @@ class _ComponentSpecimenState extends State<_ComponentSpecimen> {
           96,
         ),
         children: [
-          head('Placas'),
-          Wrap(
+          head('Marcas'),
+          const Wrap(
             spacing: Space.md,
             runSpacing: Space.md,
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              const EnamelPlate.numeral(2),
-              const EnamelPlate.numeral(14),
-              const EnamelPlate.label('CAPTURA 1'),
-              FilledButton.icon(
-                style: plateButtonStyle(context),
-                onPressed: () {},
-                icon: const AppIcon(AppIcons.addCapture),
-                label: const Text('Elegir captura'),
+              DiagramNumber(2),
+              DiagramNumber(14),
+              DiagramNumber(1, muted: true),
+              Eyebrow('Captura 1'),
+              SideMarker(black: false, size: 16),
+              SideMarker(black: true, size: 16),
+            ],
+          ),
+          head('Acciones de un diagrama'),
+          ToolRow(
+            tools: [
+              Tool(
+                id: 's-original',
+                icon: AppIcons.original,
+                label: 'Original',
+                tooltip: 'Ver el original de la captura',
+                toggled: true,
+                onTap: () {},
               ),
-              FilledButton(
-                style: plateButtonStyle(context),
-                onPressed: null,
-                child: const Text('Desactivado'),
+              Tool(
+                id: 's-flip',
+                icon: AppIcons.flip,
+                label: 'Voltear',
+                tooltip: 'Ver desde las negras',
+                onTap: () {},
+              ),
+              const Tool(
+                id: 's-crop',
+                icon: AppIcons.crop,
+                label: 'Recorte',
+                tooltip: 'Ajustar recorte',
+                onTap: null,
+              ),
+              Tool(
+                id: 's-notes',
+                icon: AppIcons.notes,
+                label: 'Jugadas',
+                tooltip: 'Añadir jugadas y texto',
+                onTap: () {},
+              ),
+              Tool(
+                id: 's-pgn',
+                icon: AppIcons.share,
+                label: 'PGN',
+                tooltip: 'Compartir o copiar PGN',
+                onTap: () {},
+              ),
+              Tool(
+                id: 's-lichess',
+                icon: AppIcons.openExternal,
+                label: 'Lichess',
+                tooltip: 'Analizar en Lichess',
+                primary: true,
+                onTap: () {},
               ),
             ],
           ),
@@ -465,12 +507,12 @@ class _ComponentSpecimenState extends State<_ComponentSpecimen> {
               ButtonSegment(
                 value: 0,
                 label: Text('Mueven blancas'),
-                icon: _Disc(filled: false),
+                icon: SideMarker(black: false),
               ),
               ButtonSegment(
                 value: 1,
                 label: Text('Mueven negras'),
-                icon: _Disc(filled: true),
+                icon: SideMarker(black: true),
               ),
             ],
             selected: const {1},
@@ -676,25 +718,4 @@ class _OverlaySpecimen extends StatelessWidget {
       ),
     );
   }
-}
-
-/// The disc of a turn segment: outline for White, solid for Black.
-class _Disc extends StatelessWidget {
-  const _Disc({required this.filled});
-
-  final bool filled;
-
-  @override
-  Widget build(BuildContext context) => Container(
-    width: 18,
-    height: 18,
-    decoration: BoxDecoration(
-      shape: BoxShape.circle,
-      color: filled ? Colors.black : Colors.white,
-      border: Border.all(
-        color: filled ? Colors.black : Colors.black87,
-        width: 2,
-      ),
-    ),
-  );
 }

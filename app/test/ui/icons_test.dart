@@ -65,6 +65,8 @@ void main() {
     expect(AppIcons.settings, HugeIcons.strokeRoundedSettings02);
     expect(AppIcons.addCapture, HugeIcons.strokeRoundedImageAdd02);
     expect(AppIcons.crop, HugeIcons.strokeRoundedCrop);
+    expect(AppIcons.original, HugeIcons.strokeRoundedView);
+    expect(AppIcons.notes, HugeIcons.strokeRoundedPencilEdit02);
     expect(AppIcons.delete, HugeIcons.strokeRoundedDelete02);
     expect(AppIcons.deleteAll, HugeIcons.strokeRoundedDelete04);
     expect(AppIcons.share, HugeIcons.strokeRoundedShare08);

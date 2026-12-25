@@ -43,7 +43,9 @@ Stream<LicenseEntry> bundledLicenses(AssetBundle bundle) async* {
 
   // Fonts
   final fonts = <(List<String>, String)>[
-    (['Barlow', 'Barlow Condensed'], 'assets/fonts/OFL-Barlow.txt'),
+    (['Literata'], 'assets/fonts/OFL-Literata.txt'),
+    (['Schibsted Grotesk'], 'assets/fonts/OFL-SchibstedGrotesk.txt'),
+    (['Sofia Sans Condensed'], 'assets/fonts/OFL-SofiaSansCondensed.txt'),
     (['JetBrains Mono'], 'assets/fonts/OFL-JetBrainsMono.txt'),
     (['ChessFigures (DejaVu Sans)'], 'assets/fonts/LICENSE-DejaVu.txt'),
   ];

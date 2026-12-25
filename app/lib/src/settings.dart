@@ -1,4 +1,4 @@
-// User preferences (theme, stone, board look, piece set), persisted with shared_preferences.
+// User preferences (theme, board ink, board look, piece set), persisted with shared_preferences.
 //
 // The app loads them once at startup ([AppSettings.load]) and listens to the object: every setter updates the
 // in-memory value and notifies first (so the UI changes live), then writes to storage.
@@ -6,29 +6,35 @@ import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart' show ThemeMode;
 import 'package:shared_preferences/shared_preferences.dart';
 
-/// Ids of the five stones of the board, in the order they are offered. `stones` in tokens.dart is keyed by these.
-const List<String> stoneIds = [
-  'serpentina',
-  'pizarra',
-  'alicante',
-  'nogal',
-  'granito',
-];
+/// Ids of the five inks of the board, in the order they are offered. `inks` in tokens.dart is keyed by these.
+const List<String> inkIds = ['azul', 'verde', 'sepia', 'rojo', 'grafito'];
 
-const String defaultStoneId = 'serpentina';
+const String defaultInkId = 'azul';
+
+/// What the stone ids of versions up to 0.3 mean today, so a saved choice keeps its colour.
+const Map<String, String> legacyInkIds = {
+  'serpentina': 'verde',
+  'pizarra': 'azul',
+  'alicante': 'rojo',
+  'nogal': 'sepia',
+  'granito': 'grafito',
+};
 const String defaultPieceSetId = 'cburnett';
 
 /// How the squares of a board are drawn.
 enum BoardStyle {
-  /// A table of stone: squares of the chosen stone with a faint terrazzo speckle in a polished granite frame.
-  stone,
-
-  /// Plain flat squares with a 1 dp rule.
+  /// Flat squares in the chosen ink.
   flat,
+
+  /// White light squares, dark squares hatched in the chosen ink (a diagram printed in colour).
+  hatched,
 
   /// Like the printed diagrams of a book: white light squares, dark squares hatched in black.
   printed,
 }
+
+/// What the style names of versions up to 0.3 mean today (`stone` was the textured default).
+const Map<String, BoardStyle> legacyBoardStyles = {'stone': BoardStyle.flat};
 
 /// Persisted preferences. Create with [load] in `main()`, or with the constructor (no storage) in tests and
 /// previews.
@@ -36,25 +42,26 @@ class AppSettings extends ChangeNotifier {
   /// In-memory settings with no storage behind them (tests, previews). Invalid values are replaced by defaults.
   AppSettings({
     this._themeMode = ThemeMode.system,
-    String stoneId = defaultStoneId,
-    this._boardStyle = BoardStyle.stone,
+    String inkId = defaultInkId,
+    this._boardStyle = BoardStyle.flat,
     this._showCoordinates = true,
     String pieceSetId = defaultPieceSetId,
-  }) : _stoneId = stoneIds.contains(stoneId) ? stoneId : defaultStoneId,
+  }) : _inkId = _resolveInk(inkId),
        _pieceSetId = pieceSetId.isEmpty ? defaultPieceSetId : pieceSetId,
        _prefs = null;
 
   AppSettings._stored(
     SharedPreferences this._prefs, {
     required this._themeMode,
-    required this._stoneId,
+    required this._inkId,
     required this._boardStyle,
     required this._showCoordinates,
     required this._pieceSetId,
   });
 
   static const _kTheme = 'settings.themeMode';
-  static const _kStone = 'settings.stoneId';
+  // The key keeps its old name ("stone" was the ink up to 0.3) so saved choices are found.
+  static const _kInk = 'settings.stoneId';
   static const _kBoardStyle = 'settings.boardStyle';
   static const _kCoordinates = 'settings.showCoordinates';
   static const _kPieceSet = 'settings.pieceSetId';
@@ -81,14 +88,17 @@ class AppSettings extends ChangeNotifier {
     }
 
     final themeName = read((p) => p.getString(_kTheme));
-    final stone = read((p) => p.getString(_kStone));
+    final ink = read((p) => p.getString(_kInk));
     final styleName = read((p) => p.getString(_kBoardStyle));
     final pieceSet = read((p) => p.getString(_kPieceSet));
     return AppSettings._stored(
       store,
       themeMode: ThemeMode.values.asNameMap()[themeName] ?? ThemeMode.system,
-      stoneId: stoneIds.contains(stone) ? stone! : defaultStoneId,
-      boardStyle: BoardStyle.values.asNameMap()[styleName] ?? BoardStyle.stone,
+      inkId: _resolveInk(ink),
+      boardStyle:
+          BoardStyle.values.asNameMap()[styleName] ??
+          legacyBoardStyles[styleName] ??
+          BoardStyle.flat,
       showCoordinates: read((p) => p.getBool(_kCoordinates)) ?? true,
       pieceSetId: (pieceSet == null || pieceSet.isEmpty)
           ? defaultPieceSetId
@@ -96,9 +106,15 @@ class AppSettings extends ChangeNotifier {
     );
   }
 
+  /// The ink with this id, following the ids of earlier versions; the default for anything else.
+  static String _resolveInk(String? id) {
+    final current = legacyInkIds[id] ?? id;
+    return inkIds.contains(current) ? current! : defaultInkId;
+  }
+
   final SharedPreferences? _prefs;
   ThemeMode _themeMode;
-  String _stoneId;
+  String _inkId;
   BoardStyle _boardStyle;
   bool _showCoordinates;
   String _pieceSetId;
@@ -106,13 +122,13 @@ class AppSettings extends ChangeNotifier {
   /// System / light / dark. Default: [ThemeMode.system].
   ThemeMode get themeMode => _themeMode;
 
-  /// One of [stoneIds]. Default: [defaultStoneId]. (A stored id of the old inks falls back to the default.)
-  String get stoneId => _stoneId;
+  /// One of [inkIds]. Default: [defaultInkId]. (A stored id of an earlier version is mapped, see [legacyInkIds].)
+  String get inkId => _inkId;
 
-  /// Default: [BoardStyle.stone].
+  /// Default: [BoardStyle.flat].
   BoardStyle get boardStyle => _boardStyle;
 
-  /// Draw a–h / 1–8 around the board. Default: true.
+  /// Write a–h / 1–8 on the edge squares of the board. Default: true.
   bool get showCoordinates => _showCoordinates;
 
   /// Id of the piece set (`assets/pieces/<id>`). Default: [defaultPieceSetId]. Whether it exists in the
@@ -127,11 +143,11 @@ class AppSettings extends ChangeNotifier {
     (p) => p.setString(_kTheme, value.name),
   );
 
-  /// Ignored (no change, no notification) when [id] is not one of [stoneIds].
-  Future<void> setStoneId(String id) => _set(
-    !stoneIds.contains(id) || _stoneId == id,
-    () => _stoneId = id,
-    (p) => p.setString(_kStone, id),
+  /// Ignored (no change, no notification) when [id] is not one of [inkIds].
+  Future<void> setInkId(String id) => _set(
+    !inkIds.contains(id) || _inkId == id,
+    () => _inkId = id,
+    (p) => p.setString(_kInk, id),
   );
 
   Future<void> setBoardStyle(BoardStyle value) => _set(

@@ -6,6 +6,14 @@ El flujo de release copia en las notas de cada versión la sección `## <versió
 
 Comprobado con pruebas automáticas y capturas de pantalla generadas; no se ha probado en un dispositivo físico.
 
+- **Estilo nuevo, «Planilla»**: papel frío, tinta azul de bolígrafo y marcador amarillo para lo dudoso, esquinas
+  rectas, tipografía Literata y Schibsted Grotesk, icono nuevo. Los ajustes de tablero anteriores se conservan
+  («piedra» pasa a ser «tinta»).
+- **Más compacta**: en un móvil caben el diagrama entero y todas sus acciones en una pantalla (antes no cabían), con el
+  tablero a todo el ancho.
+- **Acciones con nombre** bajo cada diagrama (Original, Voltear, Recorte, Jugadas, PGN y Lichess), y quitar en la
+  cabecera. El FEN se copia desde la hoja de compartir (en Windows sigue siendo un botón).
+- **Estilos de tablero**: Liso, Rayado e Impreso, con cinco tintas.
 - **Jugadas y texto por diagrama**: nombre del capítulo, texto del libro y la solución tal como está impresa (R D T A C,
   inglés o figuritas), con variantes y comentarios. Cada jugada se comprueba contra el tablero y el `.pgn` sale en inglés,
   listo para importar en un Estudio de Lichess.

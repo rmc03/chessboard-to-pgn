@@ -1,11 +1,12 @@
-// Home / session screen (docs/ux-spec.md, 4.1): the first-run composition, then the captures read so far as
-// groups of diagram blocks, with "Añadir captura", the export bar and, at the end of the list, "Quitar todas las
-// capturas". No overflow menus anywhere: every action is a visible button.
+// Home / session screen (docs/ux-spec.md, 4.1): the first-run sheet, then the captures read so far as groups of
+// diagram sheets, with "Añadir captura", the export bar and, at the end of the list, "Quitar todas las capturas".
+// No overflow menus anywhere: every action is a visible button.
 //
-//   < 600 dp   one column; with the export bar, "Añadir captura" is a plate-shaped icon button at the end of the
-//              bar (a floating button would cover the blocks), without it the extended plate FAB floats
+//   < 480 dp   one column, the sheets flush to the sides of the screen; wider, boxed sheets
+//   < 600 dp   with the export bar, "Añadir captura" is a 48 dp button at the end of the bar (a floating button
+//              would cover the sheets), without it the extended FAB floats
 //   >= 600 dp  the extended FAB is docked at the end of the export bar
-//   >= 840 dp  two columns           >= 1240 dp three columns        blocks never grow past [blockMaxWidth]
+//   >= 840 dp  two columns           >= 1240 dp three columns        sheets never grow past [blockMaxWidth]
 import 'dart:async';
 import 'dart:math' as math;
 
@@ -24,7 +25,7 @@ import 'equal_row.dart';
 import 'export_bar.dart';
 import 'home_actions.dart';
 import 'icons.dart';
-import 'plate.dart';
+import 'marks.dart';
 import 'scope.dart';
 import 'settings_page.dart';
 import 'theme.dart';
@@ -297,7 +298,7 @@ class _HomePageState extends State<HomePage> {
 
   void _add() => unawaited(actions.pick(context));
 
-  /// "Añadir captura": the extended plate FAB (floating, or docked in the export bar).
+  /// "Añadir captura": the extended FAB (floating, or docked in the export bar).
   Widget _fab() => FloatingActionButton.extended(
     key: const ValueKey('add-capture'),
     heroTag: null,
@@ -306,20 +307,19 @@ class _HomePageState extends State<HomePage> {
     label: const Text('Añadir captura'),
   );
 
-  /// "Añadir captura" on a phone, at the end of the export bar: a 48 dp plate (the shape of the FAB, without its
-  /// label) so nothing floats over the blocks.
-  Widget _addButton() => Builder(
-    builder: (context) => IconButton.filled(
-      key: const ValueKey('add-capture'),
-      tooltip: 'Añadir captura',
-      onPressed: _add,
-      icon: const AppIcon(AppIcons.addCapture),
-      style: plateButtonStyle(context).copyWith(
-        fixedSize: const WidgetStatePropertyAll(Size.square(minTarget)),
-        minimumSize: const WidgetStatePropertyAll(Size.square(minTarget)),
-        padding: const WidgetStatePropertyAll(EdgeInsets.zero),
-      ),
+  /// "Añadir captura" on a phone, at the end of the export bar: a filled 48 dp button, so nothing floats over the
+  /// sheets.
+  Widget _addButton() => IconButton.filled(
+    key: const ValueKey('add-capture'),
+    tooltip: 'Añadir captura',
+    onPressed: _add,
+    // spelled out: the app's icon theme would otherwise colour the glyph like any other icon
+    style: IconButton.styleFrom(
+      fixedSize: const Size.square(minTarget),
+      backgroundColor: Theme.of(context).colorScheme.primary,
+      foregroundColor: Theme.of(context).colorScheme.onPrimary,
     ),
+    icon: const AppIcon(AppIcons.addCapture),
   );
 
   // ---------------------------------------------------------------- the list
@@ -335,7 +335,9 @@ class _HomePageState extends State<HomePage> {
   /// Height of the extended FAB.
   static const double _fabHeight = 56;
 
+  /// Below 600 dp the sheets run from edge to edge.
   static double _contentWidth(double width) {
+    if (width < Breakpoint.flush) return width;
     final cols = _columnsFor(width);
     return math.min(
       width - 2 * Space.gutter(width),
@@ -402,7 +404,11 @@ class _HomePageState extends State<HomePage> {
                     ...groups,
                     SliverToBoxAdapter(
                       child: Padding(
-                        padding: const EdgeInsets.only(top: Space.sm),
+                        // flush sheets have no side margin: give the button one
+                        padding: EdgeInsets.only(
+                          top: Space.sm,
+                          left: width < Breakpoint.flush ? Space.xs : 0,
+                        ),
                         child: Align(
                           alignment: Alignment.centerLeft,
                           child: _ClearAll(onPressed: _clearAll),
@@ -513,6 +519,8 @@ class _GroupHostState extends State<_GroupHost> {
         source.status == SourceStatus.noBoards;
     final count = diagrams.length + skeletons;
     final rows = (count / cols).ceil();
+    // sheets stacked on a phone sit close; side by side they need air
+    final below = cols == 1 ? Space.sm : _gap;
 
     Widget item(int i) {
       if (i < diagrams.length) {
@@ -545,7 +553,7 @@ class _GroupHostState extends State<_GroupHost> {
         SliverList(
           delegate: SliverChildBuilderDelegate(
             (context, r) => Padding(
-              padding: const EdgeInsets.only(bottom: _gap),
+              padding: EdgeInsets.only(bottom: below),
               child: EqualHeightRow(
                 columns: cols,
                 gap: _gap,
@@ -561,7 +569,7 @@ class _GroupHostState extends State<_GroupHost> {
         if (strip)
           SliverToBoxAdapter(
             child: Padding(
-              padding: const EdgeInsets.only(bottom: _gap),
+              padding: EdgeInsets.only(bottom: below),
               child: _StatusStrip(
                 key: ValueKey('strip-${source.id}'),
                 source: source,
@@ -603,10 +611,15 @@ class _CaptureHeader extends StatelessWidget {
     final busy = source.isPending || readingRegion;
     final progressLine = readingRegion ? 'Leyendo el recorte…' : progress;
 
+    // on a phone the sheets are flush, so the header keeps its own margin
+    final flush = MediaQuery.sizeOf(context).width < Breakpoint.flush;
     return Padding(
-      padding: EdgeInsets.only(
-        top: first ? Space.sm : Space.lg,
-        bottom: Space.sm,
+      padding: EdgeInsets.fromLTRB(
+        flush ? Space.sm : 0,
+        // the first one starts right under the app bar's rule: the row's own slack is margin enough
+        first ? 0 : Space.md,
+        flush ? Space.xs : 0,
+        Space.xs,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -616,9 +629,9 @@ class _CaptureHeader extends StatelessWidget {
             child: Row(
               children: [
                 CaptureThumb(source: source),
-                const SizedBox(width: Space.sm),
+                const SizedBox(width: Space.xs),
                 Expanded(
-                  // the plate, then the count; at a narrow width or a large text the count goes under the plate
+                  // the name, then the count; at a narrow width or a large text the count goes under the name
                   child: Wrap(
                     spacing: Space.sm,
                     runSpacing: Space.xs,
@@ -628,10 +641,15 @@ class _CaptureHeader extends StatelessWidget {
                         header: true,
                         label: source.title,
                         excludeSemantics: true,
-                        child: EnamelPlate.label(source.title.toUpperCase()),
+                        child: Eyebrow(source.title, color: scheme.onSurface),
                       ),
                       if (done)
-                        Text(source.diagramCountText, style: text.bodyLarge),
+                        Text(
+                          source.diagramCountText,
+                          style: text.bodyMedium?.copyWith(
+                            color: scheme.onSurfaceVariant,
+                          ),
+                        ),
                     ],
                   ),
                 ),
@@ -641,13 +659,13 @@ class _CaptureHeader extends StatelessWidget {
                   onPressed: busy
                       ? null
                       : () => unawaited(actions.cropByHand(context, source)),
-                  icon: const AppIcon(AppIcons.crop),
+                  icon: const AppIcon(AppIcons.crop, size: 20),
                 ),
                 IconButton(
                   key: const ValueKey('capture-remove'),
                   tooltip: 'Quitar captura',
                   onPressed: onRemove,
-                  icon: const AppIcon(AppIcons.delete),
+                  icon: const AppIcon(AppIcons.delete, size: 20),
                 ),
               ],
             ),
@@ -657,12 +675,12 @@ class _CaptureHeader extends StatelessWidget {
               liveRegion: true,
               child: Text(
                 progressLine,
-                style: text.bodyMedium?.copyWith(
+                style: text.bodyMedium?.tabular.copyWith(
                   color: scheme.onSurfaceVariant,
                 ),
               ),
             ),
-            const SizedBox(height: Space.sm),
+            const SizedBox(height: Space.xs),
             if (source.status != SourceStatus.queued)
               LinearProgressIndicator(
                 value: readingRegion ? null : source.progress,
@@ -715,7 +733,7 @@ class _StatusStrip extends StatelessWidget {
         Expanded(
           child: Text(
             message,
-            style: theme.textTheme.bodyLarge?.copyWith(color: fg),
+            style: theme.textTheme.bodyMedium?.copyWith(color: fg),
           ),
         ),
       ],
@@ -745,13 +763,21 @@ class _StatusStrip extends StatelessWidget {
         ),
       ],
     );
+    // the sheet of a capture with nothing in it: flush and ruled on a phone, boxed when wider
+    final flush = MediaQuery.sizeOf(context).width < Breakpoint.flush;
+    final line = BorderSide(color: failed ? scheme.error : scheme.outlineVariant);
     return DecoratedBox(
       decoration: BoxDecoration(
         color: bg,
-        borderRadius: BorderRadius.circular(Corner.container),
+        border: flush
+            ? Border(top: line, bottom: line)
+            : Border.fromBorderSide(line),
+        borderRadius: flush
+            ? null
+            : BorderRadius.circular(Corner.container),
       ),
       child: Padding(
-        padding: const EdgeInsets.all(Space.lg),
+        padding: const EdgeInsets.all(Space.md),
         child: wide
             ? Row(
                 crossAxisAlignment: CrossAxisAlignment.center,
@@ -765,7 +791,7 @@ class _StatusStrip extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   lead,
-                  const SizedBox(height: Space.md),
+                  const SizedBox(height: Space.sm),
                   buttons,
                 ],
               ),
@@ -776,8 +802,8 @@ class _StatusStrip extends StatelessWidget {
 
 // -------------------------------------------------------------------------------------------- empty state
 
-/// First run: the result first (an example diagram drawn with the current stone and pieces), then three steps
-/// and the one button. Two columns on wide windows.
+/// First run: the name of the job, an example of what comes out (drawn with the current ink and pieces) and the
+/// three steps; the one button stays at the bottom, in reach of the thumb. Two columns on wide windows.
 class _EmptyState extends StatelessWidget {
   const _EmptyState({required this.onPick, required this.android});
 
@@ -792,73 +818,134 @@ class _EmptyState extends StatelessWidget {
         final width = c.maxWidth;
         final wide = width >= Breakpoint.expanded;
         final gutter = Space.gutter(width);
-        // On a phone the example board gives way to what is below it, so "Elegir captura" stays in the first
-        // screen (large text, short phones): the rest of the screen (card, steps, button, privacy line) takes
-        // about 430 dp at the default text size and 130 dp more per 1.0 of text scale.
-        final scale = MediaQuery.textScalerOf(context).scale(10) / 10;
-        final example = _Example(
-          maxSide: wide ? 440 : 400,
-          maxBoard: wide
-              ? double.infinity
-              : math.max(200, c.maxHeight - (430 + 130 * (scale - 1))),
-        );
-        final guide = _Guide(onPick: onPick, wide: wide, android: android);
-        return SingleChildScrollView(
-          padding: EdgeInsets.fromLTRB(
-            math.max(gutter, padding.left),
-            Space.lg,
-            math.max(gutter, padding.right),
-            Space.xl + padding.bottom,
-          ),
-          child: ConstrainedBox(
-            // centred in the window when it is taller than the content
-            constraints: BoxConstraints(
-              minHeight: math.max(
-                0,
-                c.maxHeight - Space.lg - Space.xl - padding.bottom,
-              ),
+        final left = math.max(gutter, padding.left);
+        final right = math.max(gutter, padding.right);
+        final title = _Title(wide: wide);
+        final steps = _Steps(android: android);
+        final action = _Action(onPick: onPick);
+
+        if (wide) {
+          return SingleChildScrollView(
+            padding: EdgeInsets.fromLTRB(
+              left,
+              Space.lg,
+              right,
+              Space.xl + padding.bottom,
             ),
-            child: Center(
-              child: ConstrainedBox(
-                constraints: BoxConstraints(maxWidth: wide ? 1000 : 440),
-                child: wide
-                    ? Row(
-                        crossAxisAlignment: CrossAxisAlignment.center,
-                        children: [
-                          Expanded(
-                            child: Align(
-                              alignment: Alignment.centerRight,
-                              child: example,
-                            ),
-                          ),
-                          const SizedBox(width: Space.xxl + Space.lg),
-                          Expanded(
-                            child: Align(
-                              alignment: Alignment.centerLeft,
-                              child: guide,
-                            ),
-                          ),
-                        ],
-                      )
-                    : Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          example,
-                          const SizedBox(height: Space.xl),
-                          guide,
-                        ],
+            child: ConstrainedBox(
+              // centred in the window when it is taller than the content
+              constraints: BoxConstraints(
+                minHeight: math.max(
+                  0,
+                  c.maxHeight - Space.lg - Space.xl - padding.bottom,
+                ),
+              ),
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 960),
+                  child: Row(
+                    children: [
+                      const Expanded(
+                        child: Align(
+                          alignment: Alignment.centerRight,
+                          child: _Example(maxSide: 440, maxBoard: 416),
+                        ),
                       ),
+                      const SizedBox(width: Space.xxl),
+                      Expanded(
+                        child: Align(
+                          alignment: Alignment.centerLeft,
+                          child: ConstrainedBox(
+                            constraints: const BoxConstraints(maxWidth: 440),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                title,
+                                const SizedBox(height: Space.lg),
+                                steps,
+                                const SizedBox(height: Space.xl),
+                                action,
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
               ),
             ),
-          ),
+          );
+        }
+
+        // On a phone the example board gives way to what is around it, so the title, the example and the three
+        // steps fit above the pinned button where the screen allows (short phones and large text scroll).
+        final scale = MediaQuery.textScalerOf(context).scale(10) / 10;
+        final maxBoard = math.max(180.0, c.maxHeight - (340 + 150 * (scale - 1)));
+        return Column(
+          children: [
+            Expanded(
+              child: SingleChildScrollView(
+                padding: EdgeInsets.fromLTRB(left, Space.md, right, Space.sm),
+                child: Center(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 440),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        title,
+                        const SizedBox(height: Space.md),
+                        _Example(maxSide: 440, maxBoard: maxBoard),
+                        const SizedBox(height: Space.md),
+                        steps,
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            Padding(
+              padding: EdgeInsets.fromLTRB(
+                left,
+                Space.sm,
+                right,
+                Space.sm + padding.bottom,
+              ),
+              child: Center(
+                heightFactor: 1,
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 440),
+                  child: action,
+                ),
+              ),
+            ),
+          ],
         );
       },
     );
   }
 }
 
-/// A diagram block in miniature: numeral, status with the doubtful squares the product points out, and the
-/// board of the current stone and pieces. It is labelled "Ejemplo" and its numeral is muted: it is not yours.
+class _Title extends StatelessWidget {
+  const _Title({required this.wide});
+
+  final bool wide;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    return Semantics(
+      header: true,
+      child: Text(
+        'Pasa tus diagramas a PGN',
+        style: wide ? text.headlineMedium : text.headlineSmall,
+      ),
+    );
+  }
+}
+
+/// A diagram sheet in miniature: the number, the doubtful squares the product points out and the board of the
+/// current ink and pieces. It is labelled "Ejemplo" and its number is muted: it is not yours.
 class _Example extends StatelessWidget {
   const _Example({required this.maxSide, required this.maxBoard});
 
@@ -872,6 +959,11 @@ class _Example extends StatelessWidget {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final app = context.app;
+    final line = BorderSide(color: scheme.outlineVariant);
+    final rule = ColoredBox(
+      color: scheme.outlineVariant,
+      child: const SizedBox(width: 1),
+    );
     return ConstrainedBox(
       constraints: BoxConstraints(maxWidth: maxSide),
       child: Semantics(
@@ -881,45 +973,81 @@ class _Example extends StatelessWidget {
           child: DecoratedBox(
             decoration: BoxDecoration(
               color: scheme.surfaceContainerLow,
+              border: Border.fromBorderSide(line),
               borderRadius: BorderRadius.circular(Corner.container),
             ),
             child: Padding(
-              padding: const EdgeInsets.all(Space.lg),
+              padding: const EdgeInsets.all(1),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Row(
-                    children: [
-                      const EnamelPlate.numeral(1, muted: true),
-                      const SizedBox(width: Space.md),
-                      AppIcon(AppIcons.warning, size: 20, color: app.warning),
-                      const SizedBox(width: Space.sm),
-                      Expanded(
-                        child: Text(
-                          '2 casillas dudosas',
-                          style: theme.textTheme.bodyMedium?.copyWith(
-                            color: app.warning,
+                  IntrinsicHeight(
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        const DiagramNumber(1, muted: true),
+                        rule,
+                        Expanded(
+                          child: ColoredBox(
+                            color: app.warningContainer,
+                            child: ConstrainedBox(
+                              constraints: const BoxConstraints(minHeight: 44),
+                              child: Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: Space.md,
+                                ),
+                                child: Row(
+                                  children: [
+                                    AppIcon(
+                                      AppIcons.warning,
+                                      size: 18,
+                                      color: app.onWarningContainer,
+                                    ),
+                                    const SizedBox(width: Space.sm),
+                                    Expanded(
+                                      child: Text(
+                                        '2 casillas dudosas',
+                                        style: theme.textTheme.titleSmall
+                                            ?.copyWith(
+                                              color: app.onWarningContainer,
+                                            ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
                           ),
                         ),
-                      ),
-                      const SizedBox(width: Space.sm),
-                      Text(
-                        'Ejemplo',
-                        key: const ValueKey('example-label'),
-                        style: theme.textTheme.labelMedium?.copyWith(
-                          color: scheme.onSurfaceVariant,
+                        rule,
+                        Center(
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: Space.md,
+                            ),
+                            child: Text(
+                              'Ejemplo',
+                              key: const ValueKey('example-label'),
+                              style: theme.textTheme.labelMedium?.copyWith(
+                                color: scheme.onSurfaceVariant,
+                              ),
+                            ),
+                          ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
-                  const SizedBox(height: Space.md),
-                  LayoutBuilder(
-                    builder: (context, c) => Center(
-                      child: BoardView.fromGrid(
-                        grid: sampleGrid(),
-                        doubtful: (sq) => sq == 21 || sq == 18,
-                        size: math.min(c.maxWidth, maxBoard),
-                        semanticLabel: 'Ejemplo de tablero',
+                  Divider(color: scheme.outlineVariant),
+                  Padding(
+                    padding: const EdgeInsets.all(Space.sm),
+                    child: LayoutBuilder(
+                      builder: (context, c) => Center(
+                        child: BoardView.fromGrid(
+                          grid: sampleGrid(),
+                          doubtful: (sq) => sq == 21 || sq == 18,
+                          size: math.min(c.maxWidth, maxBoard),
+                          semanticLabel: 'Ejemplo de tablero',
+                        ),
                       ),
                     ),
                   ),
@@ -933,88 +1061,99 @@ class _Example extends StatelessWidget {
   }
 }
 
-class _Guide extends StatelessWidget {
-  const _Guide({
-    required this.onPick,
-    required this.wide,
-    required this.android,
-  });
+/// The three steps as a ruled list.
+class _Steps extends StatelessWidget {
+  const _Steps({required this.android});
 
-  final VoidCallback onPick;
-  final bool wide;
   final bool android;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
-    final text = theme.textTheme;
+    final line = BorderSide(color: scheme.outlineVariant);
     final steps = [
       'Haz una captura de la página',
       android ? 'Elige la imagen de tu galería' : 'Elige la imagen',
       'Revisa y exporta',
     ];
-    return ConstrainedBox(
-      constraints: const BoxConstraints(maxWidth: 440),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Semantics(
-            header: true,
-            child: Text(
-              'Pasa tus diagramas a PGN',
-              style: wide ? text.headlineMedium : text.headlineSmall,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        for (final (i, step) in steps.indexed)
+          DecoratedBox(
+            decoration: BoxDecoration(
+              border: Border(
+                top: line,
+                bottom: i == steps.length - 1 ? line : BorderSide.none,
+              ),
             ),
-          ),
-          const SizedBox(height: Space.lg),
-          for (final (i, step) in steps.indexed)
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: Space.xs),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 36),
               child: Row(
                 children: [
                   SizedBox(
-                    width: Space.xl + Space.sm,
+                    width: numberCellWidth,
                     child: ExcludeSemantics(
                       child: Text(
                         '${i + 1}',
+                        textAlign: TextAlign.center,
                         style: context.app.masthead.copyWith(
                           color: scheme.primary,
                         ),
                       ),
                     ),
                   ),
-                  Expanded(child: Text(step, style: text.bodyLarge)),
+                  Expanded(child: Text(step, style: theme.textTheme.bodyLarge)),
                 ],
               ),
             ),
-          const SizedBox(height: Space.xl),
-          FilledButton.icon(
-            style: plateButtonStyle(context),
-            onPressed: onPick,
-            icon: const AppIcon(AppIcons.addCapture),
-            label: const Text('Elegir captura'),
           ),
-          const SizedBox(height: Space.lg),
-          Row(
-            children: [
-              AppIcon(
-                AppIcons.privacy,
-                size: 16,
-                color: scheme.onSurfaceVariant,
-              ),
-              const SizedBox(width: Space.sm),
-              Expanded(
-                child: Text(
-                  'Todo se procesa en el dispositivo.',
-                  style: text.bodyMedium?.copyWith(
-                    color: scheme.onSurfaceVariant,
-                  ),
+      ],
+    );
+  }
+}
+
+/// "Elegir captura" and the privacy line under it.
+class _Action extends StatelessWidget {
+  const _Action({required this.onPick});
+
+  final VoidCallback onPick;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        FilledButton.icon(
+          onPressed: onPick,
+          icon: const AppIcon(AppIcons.addCapture),
+          label: const Text('Elegir captura'),
+        ),
+        const SizedBox(height: Space.sm),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            AppIcon(
+              AppIcons.privacy,
+              size: 14,
+              color: scheme.onSurfaceVariant,
+            ),
+            const SizedBox(width: Space.xs + 2),
+            Flexible(
+              child: Text(
+                'Todo se procesa en el dispositivo.',
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: scheme.onSurfaceVariant,
                 ),
               ),
-            ],
-          ),
-        ],
-      ),
+            ),
+          ],
+        ),
+      ],
     );
   }
 }

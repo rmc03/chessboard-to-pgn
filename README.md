@@ -11,7 +11,7 @@ Las fotos de tableros físicos son un objetivo posterior y requerirán una captu
 
 ## App Flutter de prueba
 
-App con estilo «Plaza» (elegir capturas → tableros con las casillas dudosas resaltadas → corregir → guardar, compartir o copiar PGN),
+App con estilo «Planilla» (elegir capturas → tableros con las casillas dudosas resaltadas → corregir → guardar, compartir o copiar PGN),
 con el modelo ejecutado en Dart puro. Contexto de producto en [`PRODUCT.md`](PRODUCT.md) y diseño en [`DESIGN.md`](DESIGN.md). Ver [`app/README.md`](app/README.md). `.github/workflows/build.yml` compila Android (APK por
 arquitectura y universal) y Windows con cada `push` a `main` y publica un release de GitHub por versión.
 

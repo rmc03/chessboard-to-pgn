@@ -1,13 +1,11 @@
-// The diagram block (docs/ux-spec.md, 4.2): ONE tonal surface per diagram, top to bottom: the enamel plate with
-// the number and the status beside it (the error lines and, when there are doubtful squares, the "Revisar
-// dudosas" row), the Leído | Original
-// comparator with "Ajustar recorte" and "Ver desde las negras" on the same row, the board, the turn caption, the
-// castling chips, the moves and text of the book, the actions (Lichess, share or copy, remove) and the FEN with its
-// copy button. No overflow menu.
+// The diagram block (docs/ux-spec.md, 4.2): one sheet per diagram, ruled like a scoresheet. Top to bottom: the
+// header (the number, what has to be looked at, remove), the board, who moves, the possible castlings, the moves
+// and text of the book when there are any, and one row of named actions: see the original, view from Black, adjust
+// the crop, moves and text, PGN, Lichess (on a computer also the FEN). No overflow menu.
 //
 // The block rebuilds only itself: on its own [Diagram], on the changes of its capture and on the actions' state.
 // The shell below is built once and reused while the parent rebuilds with the same number, diagram and actions,
-// so a change somewhere else in the list never reaches it. [DiagramSkeleton] is the same surface with the same
+// so a change somewhere else in the list never reaches it. [DiagramSkeleton] is the same sheet with the same
 // metrics while a board is still being read, so nothing jumps when the reading arrives.
 import 'dart:async';
 
@@ -20,20 +18,19 @@ import 'board.dart';
 import 'equal_row.dart';
 import 'home_actions.dart';
 import 'icons.dart';
+import 'marks.dart';
 import 'notes_sheet.dart';
-import 'plate.dart';
 import 'scope.dart';
 import 'square_sheet.dart';
 import 'theme.dart';
 import 'tokens.dart';
+import 'tool_row.dart';
 
 /// Widest a block may grow: past this the board would become huge.
 const double blockMaxWidth = 440;
 
-const double _pad = Space.lg;
-
-/// Height of the placeholder plate of a skeleton (a numeral plate at the default text size).
-const double _skeletonPlateHeight = 50;
+/// Margin of the board (and of the controls under it) inside the sheet.
+const double _pad = Space.md;
 
 /// How many times the content of any block was built (tests check that unrelated changes do not rebuild it).
 @visibleForTesting
@@ -219,24 +216,12 @@ class DiagramBlockState extends State<DiagramBlock> {
     builder: (context, _) => _frame(context),
   );
 
-  Widget _frame(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return Semantics(
-      container: true,
-      explicitChildNodes: true,
-      label: 'Diagrama ${widget.number}',
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          color: scheme.surfaceContainerLow,
-          borderRadius: BorderRadius.circular(Corner.container),
-        ),
-        child: Padding(
-          padding: const EdgeInsets.all(_pad),
-          child: _content(context),
-        ),
-      ),
-    );
-  }
+  Widget _frame(BuildContext context) => Semantics(
+    container: true,
+    explicitChildNodes: true,
+    label: 'Diagrama ${widget.number}',
+    child: _Sheet(child: _content(context)),
+  );
 
   Widget _content(BuildContext context) {
     diagramBlockBuilds++;
@@ -251,47 +236,49 @@ class DiagramBlockState extends State<DiagramBlock> {
         source != null &&
         !source.isPending &&
         !_actions.isReadingRegion(source);
+    const gutter = EdgeInsets.symmetric(horizontal: _pad);
 
     return LayoutBuilder(
       builder: (context, c) {
-        final side = c.maxWidth;
-        // In a row of blocks the surface is stretched to the tallest one: the actions and the FEN sit at the
-        // bottom so they line up across the row; what is optional above them (a forced-turn line, castling
-        // chips) only moves the slack.
+        final side = c.maxWidth - 2 * _pad;
+        // In a row of blocks the sheet is stretched to the tallest one: the actions sit at the bottom so they
+        // line up across the row; what is optional above them (a forced-turn line, castling chips) only moves
+        // the slack.
         final stretched = c.hasBoundedHeight;
         return Column(
           mainAxisSize: stretched ? MainAxisSize.max : MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             _header(context, status),
-            if (_d.fallback && !_d.manual) ...[
-              const SizedBox(height: Space.xs),
+            if (_d.fallback && !_d.manual)
               _fallbackNote(context, canAdjust),
-            ],
             const SizedBox(height: Space.sm),
-            _comparator(context, canAdjust),
+            Padding(
+              padding: gutter,
+              child: _board(context, side, coordinates),
+            ),
             if (widget.showPeekHint &&
                 _d.originalCrop != null &&
-                _actions.peekHintVisible) ...[
-              const SizedBox(height: Space.xs),
-              Text(
-                peekHint,
-                key: const ValueKey('peek-hint'),
-                style: text.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
+                _actions.peekHintVisible)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(_pad, Space.xs, _pad, 0),
+                child: Text(
+                  peekHint,
+                  key: const ValueKey('peek-hint'),
+                  style: text.bodySmall?.copyWith(
+                    color: scheme.onSurfaceVariant,
+                  ),
+                ),
               ),
-            ],
-            const SizedBox(height: Space.md),
-            _board(context, side, coordinates),
-            const SizedBox(height: Space.md),
-            _turn(context),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(_pad, Space.sm, _pad, 0),
+              child: _turn(context),
+            ),
             _castling(context),
-            const SizedBox(height: Space.sm),
             _notes(context),
             const SizedBox(height: Space.sm),
             if (stretched) const Spacer(),
-            _actionsRow(context),
-            const SizedBox(height: Space.xs),
-            _fenLine(context, text, scheme),
+            _toolRow(context, canAdjust),
           ],
         );
       },
@@ -300,150 +287,200 @@ class DiagramBlockState extends State<DiagramBlock> {
 
   // ------------------------------------------------------------------- header
 
-  /// The plate with the number and, beside it, the status centred on the plate (or from its top when it is
-  /// taller). In a row of blocks the header is as tall as the tallest one, so the boards line up.
-  Widget _header(BuildContext context, DiagramStatus status) => RowHeaderSlot(
-    child: IntrinsicHeight(
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Align(
-            alignment: Alignment.topCenter,
-            child: ExcludeSemantics(child: EnamelPlate.numeral(widget.number)),
+  /// One ruled line: the number, what has to be looked at, and remove. In a row of blocks the header is as tall
+  /// as the tallest one, so the boards line up.
+  Widget _header(BuildContext context, DiagramStatus status) {
+    final scheme = Theme.of(context).colorScheme;
+    final rule = ColoredBox(
+      color: scheme.outlineVariant,
+      child: const SizedBox(width: 1),
+    );
+    return RowHeaderSlot(
+      child: DecoratedBox(
+        position: DecorationPosition.foreground,
+        decoration: BoxDecoration(
+          border: Border(bottom: BorderSide(color: scheme.outlineVariant)),
+        ),
+        child: IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              ExcludeSemantics(child: DiagramNumber(widget.number)),
+              rule,
+              Expanded(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(minHeight: minTarget),
+                  child: _status(context, status),
+                ),
+              ),
+              rule,
+              SizedBox(
+                width: minTarget + Space.xs,
+                child: Center(
+                  child: IconButton(
+                    key: const ValueKey('remove-diagram'),
+                    tooltip: 'Quitar diagrama',
+                    onPressed: _delete,
+                    color: scheme.onSurfaceVariant,
+                    icon: const AppIcon(AppIcons.delete, size: 20),
+                  ),
+                ),
+              ),
+            ],
           ),
-          const SizedBox(width: Space.md),
-          Expanded(
-            child: Align(
-              alignment: Alignment.centerLeft,
-              child: _status(context, status),
-            ),
-          ),
-        ],
+        ),
       ),
-    ),
-  );
+    );
+  }
 
   /// What is wrong, with what to do:
   ///  * impossible: the first reason, "Y N más" (the full text is the tooltip) and "Cambiar turno" when
   ///    switching the side to move fixes it;
-  ///  * doubtful: the tappable "N casillas dudosas · Revisar dudosas" row, ALSO when the position is impossible;
-  ///  * nothing when the reading is fine.
+  ///  * doubtful: the highlighted "N casillas dudosas · Revisar" button, ALSO when the position is impossible;
+  ///  * "Nada por revisar" when the reading is fine.
   Widget _status(BuildContext context, DiagramStatus status) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final text = theme.textTheme;
+    const inset = EdgeInsets.symmetric(horizontal: _pad, vertical: Space.xs);
 
-    final parts = <Widget>[];
-    if (status.hasProblems) {
-      final rest = status.problems.length - 1;
-      final reason =
-          '${status.problems.first}${rest > 0 ? ' Y $rest más.' : ''}';
-      parts.add(
-        Tooltip(
-          message: status.problemText!,
-          child: Semantics(
-            label: status.problemText,
-            excludeSemantics: true,
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Padding(
-                  padding: const EdgeInsets.only(top: 1),
-                  child: AppIcon(AppIcons.error, size: 20, color: scheme.error),
-                ),
-                const SizedBox(width: Space.sm),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        'Posición imposible',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: text.bodyMedium?.copyWith(color: scheme.error),
-                      ),
-                      Text(
-                        reason,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: text.bodySmall?.copyWith(
-                          color: scheme.onSurfaceVariant,
-                        ),
-                      ),
-                    ],
+    if (!status.hasProblems) {
+      if (_d.hasDoubts) return _reviewRow(context, status);
+      return Padding(
+        padding: inset,
+        child: Row(
+          children: [
+            AppIcon(AppIcons.check, size: 18, color: scheme.onSurfaceVariant),
+            const SizedBox(width: Space.sm),
+            Expanded(
+              child: Text(
+                'Nada por revisar',
+                style: text.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
+    final rest = status.problems.length - 1;
+    final reason =
+        '${status.problems.first}${rest > 0 ? ' Y $rest más.' : ''}';
+    return Column(
+      mainAxisAlignment: MainAxisAlignment.center,
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(
+          padding: inset,
+          child: Tooltip(
+            message: status.problemText!,
+            child: Semantics(
+              label: status.problemText,
+              excludeSemantics: true,
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.only(top: 1),
+                    child: AppIcon(
+                      AppIcons.error,
+                      size: 18,
+                      color: scheme.error,
+                    ),
                   ),
-                ),
-              ],
+                  const SizedBox(width: Space.sm),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          'Posición imposible',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: text.labelLarge?.copyWith(
+                            color: scheme.error,
+                          ),
+                        ),
+                        Text(
+                          reason,
+                          maxLines: 3,
+                          overflow: TextOverflow.ellipsis,
+                          style: text.bodySmall?.copyWith(
+                            color: scheme.onSurfaceVariant,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
         ),
-      );
-      if (_d.switchingTurnFixesCheck) {
-        parts.add(
+        if (_d.switchingTurnFixesCheck)
           Align(
             alignment: Alignment.centerLeft,
-            child: TextButton(
-              key: const ValueKey('switch-turn'),
-              onPressed: () => _d.turn = _d.turn == 'w' ? 'b' : 'w',
-              child: const Text('Cambiar turno'),
+            child: Padding(
+              padding: const EdgeInsets.only(left: Space.sm),
+              child: TextButton(
+                key: const ValueKey('switch-turn'),
+                onPressed: () => _d.turn = _d.turn == 'w' ? 'b' : 'w',
+                child: const Text('Cambiar turno'),
+              ),
             ),
           ),
-        );
-      }
-    }
-    if (_d.hasDoubts) parts.add(_reviewRow(context, status));
-    if (parts.isEmpty) return const SizedBox.shrink();
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: parts,
+        if (_d.hasDoubts) _reviewRow(context, status),
+      ],
     );
   }
 
+  /// A highlighter stroke across the header: the one thing that asks to be done.
   Widget _reviewRow(BuildContext context, DiagramStatus status) {
-    final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
+    final text = Theme.of(context).textTheme;
     final app = context.app;
-    final text = theme.textTheme;
+    final on = app.onWarningContainer;
     return Semantics(
       button: true,
       label: '${status.doubtfulText}. Revisar dudosas',
       excludeSemantics: true,
-      child: InkWell(
-        key: const ValueKey('review-doubtful'),
-        onTap: () => unawaited(review()),
-        borderRadius: BorderRadius.circular(Corner.control),
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: minTarget),
-          child: Row(
-            children: [
-              AppIcon(AppIcons.warning, size: 20, color: app.warning),
-              const SizedBox(width: Space.sm),
-              Expanded(
-                child: Wrap(
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  spacing: Space.xs,
-                  children: [
-                    Text(
-                      status.doubtfulText!,
-                      style: text.bodyMedium?.copyWith(color: app.warning),
-                    ),
-                    Text(
-                      '·',
-                      style: text.bodyMedium?.copyWith(
-                        color: scheme.onSurfaceVariant,
-                      ),
-                    ),
-                    Text(
-                      'Revisar dudosas',
-                      style: text.labelLarge?.copyWith(color: scheme.primary),
-                    ),
-                  ],
-                ),
+      child: Material(
+        color: app.warningContainer,
+        child: InkWell(
+          key: const ValueKey('review-doubtful'),
+          onTap: () => unawaited(review()),
+          focusColor: on.withValues(alpha: 0.2),
+          hoverColor: on.withValues(alpha: 0.08),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: minTarget),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: _pad,
+                vertical: Space.xs,
               ),
-              AppIcon(AppIcons.go, size: 18, color: scheme.primary),
-            ],
+              child: Row(
+                children: [
+                  AppIcon(AppIcons.warning, size: 20, color: on),
+                  const SizedBox(width: Space.sm),
+                  Expanded(
+                    child: Text(
+                      status.doubtfulText!,
+                      style: text.titleSmall?.copyWith(color: on),
+                    ),
+                  ),
+                  const SizedBox(width: Space.sm),
+                  Text(
+                    'Revisar',
+                    style: text.labelLarge?.copyWith(
+                      color: on,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  AppIcon(AppIcons.go, size: 18, color: on),
+                ],
+              ),
+            ),
           ),
         ),
       ),
@@ -454,77 +491,41 @@ class DiagramBlockState extends State<DiagramBlock> {
   Widget _fallbackNote(BuildContext context, bool canAdjust) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Padding(
-              padding: const EdgeInsets.only(top: 2),
-              child: AppIcon(
-                AppIcons.info,
-                size: 18,
-                color: scheme.onSurfaceVariant,
-              ),
-            ),
-            const SizedBox(width: Space.sm),
-            Expanded(
-              child: Text(
-                'No se encontró el marco del tablero; se leyó la imagen entera.',
-                style: theme.textTheme.bodySmall?.copyWith(
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(_pad, Space.sm, _pad, 0),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Padding(
+                padding: const EdgeInsets.only(top: 1),
+                child: AppIcon(
+                  AppIcons.info,
+                  size: 16,
                   color: scheme.onSurfaceVariant,
                 ),
               ),
-            ),
-          ],
-        ),
-        Align(
-          alignment: Alignment.centerLeft,
-          child: TextButton.icon(
+              const SizedBox(width: Space.sm),
+              Expanded(
+                child: Text(
+                  'No se encontró el marco del tablero; se leyó la imagen entera.',
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: scheme.onSurfaceVariant,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          TextButton.icon(
             key: const ValueKey('fallback-crop'),
             onPressed: canAdjust ? _adjust : null,
             icon: const AppIcon(AppIcons.crop),
             label: const Text('Recortar a mano'),
           ),
-        ),
-      ],
-    );
-  }
-
-  // --------------------------------------------------------------- comparator
-
-  /// Leído | Original, "Ajustar recorte" and "Ver desde las negras" on ONE row: when it is tight the segmented
-  /// control shrinks, the icons never wrap below it.
-  Widget _comparator(BuildContext context, bool canAdjust) {
-    final black = _d.seenFromBlack;
-    return Row(
-      children: [
-        if (_d.originalCrop != null)
-          Expanded(
-            child: SegmentedButton<bool>(
-              segments: const [
-                ButtonSegment(value: false, label: Text('Leído')),
-                ButtonSegment(value: true, label: Text('Original')),
-              ],
-              selected: {_showOriginal},
-              onSelectionChanged: (s) {
-                _set(() => _showOriginal = s.first);
-                if (s.first) _actions.dismissPeekHint();
-              },
-            ),
-          )
-        else
-          const Spacer(),
-        const SizedBox(width: Space.xs),
-        IconButton(
-          key: const ValueKey('adjust-crop'),
-          tooltip: 'Ajustar recorte',
-          onPressed: canAdjust ? _adjust : null,
-          icon: const AppIcon(AppIcons.crop),
-        ),
-        _FlipButton(selected: black, onPressed: _d.rotate180),
-      ],
+        ],
+      ),
     );
   }
 
@@ -627,13 +628,13 @@ class DiagramBlockState extends State<DiagramBlock> {
             ButtonSegment(
               value: 'w',
               label: const Text('Mueven blancas'),
-              icon: const _Disc(filled: false),
+              icon: const SideMarker(black: false),
               enabled: forced == null || forced == 'w',
             ),
             ButtonSegment(
               value: 'b',
               label: const Text('Mueven negras'),
-              icon: const _Disc(filled: true),
+              icon: const SideMarker(black: true),
               enabled: forced == null || forced == 'b',
             ),
           ],
@@ -642,15 +643,15 @@ class DiagramBlockState extends State<DiagramBlock> {
         ),
         if (reason != null)
           Padding(
-            padding: const EdgeInsets.only(top: Space.sm),
+            padding: const EdgeInsets.only(top: Space.xs),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Padding(
-                  padding: const EdgeInsets.only(top: 2),
+                  padding: const EdgeInsets.only(top: 1),
                   child: AppIcon(
                     AppIcons.lock,
-                    size: 16,
+                    size: 14,
                     color: scheme.onSurfaceVariant,
                   ),
                 ),
@@ -672,35 +673,48 @@ class DiagramBlockState extends State<DiagramBlock> {
 
   // ----------------------------------------------------------------- castling
 
+  /// The castlings the position allows, as toggles in one line. The marker says whose (as in the turn control);
+  /// a screen reader hears "Blancas O-O".
   Widget _castling(BuildContext context) {
     final possible = _d.possibleCastling;
     if (possible.isEmpty) return const SizedBox.shrink();
     final theme = Theme.of(context);
     return Padding(
-      padding: const EdgeInsets.only(top: Space.sm),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      padding: const EdgeInsets.fromLTRB(_pad, Space.xs, _pad, 0),
+      child: Wrap(
+        spacing: Space.xs + 2,
+        crossAxisAlignment: WrapCrossAlignment.center,
         children: [
           Text(
-            'Enroques permitidos',
+            'Enroques',
             style: theme.textTheme.labelMedium?.copyWith(
               color: theme.colorScheme.onSurfaceVariant,
             ),
           ),
-          const SizedBox(height: Space.xs),
-          Wrap(
-            spacing: Space.sm,
-            children: [
-              for (final right in CastlingRight.values)
-                if (possible.contains(right))
-                  FilterChip(
-                    key: ValueKey('castling-${right.symbol}'),
-                    label: Text(right.label),
-                    selected: _d.isCastlingEnabled(right),
-                    onSelected: (on) => _d.setCastlingEnabled(right, on),
+          for (final right in CastlingRight.values)
+            if (possible.contains(right))
+              FilterChip(
+                key: ValueKey('castling-${right.symbol}'),
+                showCheckmark: false,
+                labelPadding: const EdgeInsets.symmetric(horizontal: 4),
+                label: Semantics(
+                  label: right.label,
+                  excludeSemantics: true,
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      SideMarker(
+                        black: right.symbol == right.symbol.toLowerCase(),
+                        size: 10,
+                      ),
+                      const SizedBox(width: Space.xs + 1),
+                      Text(right.label.split(' ').last),
+                    ],
                   ),
-            ],
-          ),
+                ),
+                selected: _d.isCastlingEnabled(right),
+                onSelected: (on) => _d.setCastlingEnabled(right, on),
+              ),
         ],
       ),
     );
@@ -708,69 +722,78 @@ class DiagramBlockState extends State<DiagramBlock> {
 
   // -------------------------------------------------------------------- notes
 
-  /// "Añadir jugadas y texto" until there is something; then what there is, and the first illegal move if any.
+  void _openNotes() => unawaited(
+    showNotesSheet(context, diagram: _d, number: widget.number),
+  );
+
+  /// What the book says about the diagram, when there is something: one ruled line, and the first illegal move if
+  /// any. With nothing to show the row is not there (the "Jugadas" action adds it).
   Widget _notes(BuildContext context) {
-    void open() => unawaited(
-      showNotesSheet(context, diagram: _d, number: widget.number),
-    );
-    if (!_d.hasNotes) {
-      return Align(
-        alignment: Alignment.centerLeft,
-        child: TextButton.icon(
-          key: const ValueKey('notes'),
-          onPressed: open,
-          icon: const AppIcon(AppIcons.notes),
-          label: const Text('Añadir jugadas y texto'),
-        ),
-      );
-    }
+    if (!_d.hasNotes) return const SizedBox.shrink();
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final error = _d.movesError;
     final title = [_d.title, _d.text, _d.moves].firstWhere((s) => s.isNotEmpty);
     final count = _d.moves.isEmpty ? 0 : _d.parsedMoves.moveCount;
     final detail = error ?? (count > 0 ? legalMovesText(count) : null);
-    return InkWell(
-      key: const ValueKey('notes'),
-      onTap: open,
-      borderRadius: BorderRadius.circular(Corner.control),
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: minTarget),
-        child: Row(
-          children: [
-            AppIcon(
-              error == null ? AppIcons.notes : AppIcons.error,
-              size: 20,
-              color: error == null ? scheme.primary : scheme.error,
-            ),
-            const SizedBox(width: Space.sm),
-            Expanded(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
+    return Padding(
+      padding: const EdgeInsets.only(top: Space.sm),
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          border: Border(top: BorderSide(color: scheme.outlineVariant)),
+        ),
+        child: InkWell(
+          key: const ValueKey('notes-summary'),
+          onTap: _openNotes,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: minTarget),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: _pad,
+                vertical: Space.xs,
+              ),
+              child: Row(
                 children: [
-                  Text(
-                    title.replaceAll('\n', ' '),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: theme.textTheme.bodyMedium,
+                  AppIcon(
+                    error == null ? AppIcons.notes : AppIcons.error,
+                    size: 18,
+                    color: error == null ? scheme.primary : scheme.error,
                   ),
-                  if (detail != null)
-                    Text(
-                      detail,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        color: error == null
-                            ? scheme.onSurfaceVariant
-                            : scheme.error,
-                      ),
+                  const SizedBox(width: Space.sm),
+                  Expanded(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          title.replaceAll('\n', ' '),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.textTheme.bodyMedium,
+                        ),
+                        if (detail != null)
+                          Text(
+                            detail,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: error == null
+                                  ? scheme.onSurfaceVariant
+                                  : scheme.error,
+                            ),
+                          ),
+                      ],
                     ),
+                  ),
+                  AppIcon(
+                    AppIcons.go,
+                    size: 18,
+                    color: scheme.onSurfaceVariant,
+                  ),
                 ],
               ),
             ),
-            AppIcon(AppIcons.go, size: 18, color: scheme.primary),
-          ],
+          ),
         ),
       ),
     );
@@ -778,138 +801,116 @@ class DiagramBlockState extends State<DiagramBlock> {
 
   // ------------------------------------------------------------------ actions
 
-  /// "Analizar en Lichess" (the block's main action), share or copy the PGN, and at the far end "Quitar
-  /// diagrama". The label of the main button may take two lines at large text sizes; the icons keep their place.
-  Widget _actionsRow(BuildContext context) {
-    final canShare = _actions.canShare;
-    return Row(
-      children: [
-        Expanded(
-          child: Align(
-            alignment: Alignment.centerLeft,
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Flexible(
-                  child: FilledButton.tonalIcon(
-                    key: const ValueKey('lichess'),
-                    onPressed: () =>
-                        unawaited(_actions.openLichess(context, _d)),
-                    icon: const AppIcon(AppIcons.openExternal),
-                    label: const Text('Analizar en Lichess'),
-                  ),
-                ),
-                const SizedBox(width: Space.xs),
-                if (canShare)
-                  IconButton(
-                    key: const ValueKey('share-pgn'),
-                    tooltip: 'Compartir o copiar PGN',
-                    onPressed: () => unawaited(
-                      _actions.sharePgn(context, _session.pgnOf(_d)),
-                    ),
-                    icon: const AppIcon(AppIcons.share),
-                  )
-                else
-                  IconButton(
-                    key: const ValueKey('copy-pgn'),
-                    tooltip: 'Copiar PGN',
-                    onPressed: () => unawaited(
-                      _actions.copy(context, _session.pgnOf(_d), 'PGN copiado'),
-                    ),
-                    icon: const AppIcon(AppIcons.copy),
-                  ),
-              ],
-            ),
-          ),
-        ),
-        IconButton(
-          key: const ValueKey('remove-diagram'),
-          tooltip: 'Quitar diagrama',
-          onPressed: _delete,
-          icon: const AppIcon(AppIcons.delete),
-        ),
-      ],
-    );
+  void _toggleOriginal() {
+    final show = !_showOriginal;
+    _set(() => _showOriginal = show);
+    if (show) _actions.dismissPeekHint();
   }
 
-  // ---------------------------------------------------------------------- FEN
-
-  /// The FEN in one mono line (tap to copy) and a real 48 dp "Copiar FEN" button at its end.
-  Widget _fenLine(BuildContext context, TextTheme text, ColorScheme scheme) {
-    final fen = _d.fen;
-    void copy() => unawaited(_actions.copy(context, fen, 'FEN copiado'));
-    return Row(
-      children: [
-        Expanded(
-          child: Semantics(
-            label: 'FEN: $fen',
-            button: true,
-            onTapHint: 'Copiar',
-            excludeSemantics: true,
-            child: InkWell(
-              key: const ValueKey('fen-line'),
-              onTap: copy,
-              onLongPress: copy,
-              borderRadius: BorderRadius.circular(Corner.control),
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(minHeight: minTarget),
-                child: Align(
-                  alignment: Alignment.centerLeft,
-                  child: Text(
-                    fen,
-                    maxLines: 1,
-                    softWrap: false,
-                    overflow: TextOverflow.ellipsis,
-                    style: context.app.mono.copyWith(
-                      color: scheme.onSurfaceVariant,
-                    ),
-                  ),
-                ),
-              ),
+  /// One row of named actions under the board. Lichess is the main one; "Quitar diagrama" is in the header, away
+  /// from them.
+  Widget _toolRow(BuildContext context, bool canAdjust) {
+    final black = _d.seenFromBlack;
+    final canShare = _actions.canShare;
+    return ToolRow(
+      tools: [
+        if (_d.originalCrop != null)
+          Tool(
+            id: 'compare',
+            icon: AppIcons.original,
+            label: 'Original',
+            tooltip: 'Ver el original de la captura',
+            toggled: _showOriginal,
+            onTap: _toggleOriginal,
+          ),
+        Tool(
+          id: 'flip',
+          icon: AppIcons.flip,
+          label: 'Voltear',
+          tooltip: black ? 'Ver desde las blancas' : 'Ver desde las negras',
+          toggled: black,
+          onTap: _d.rotate180,
+        ),
+        Tool(
+          id: 'adjust-crop',
+          icon: AppIcons.crop,
+          label: 'Recorte',
+          tooltip: 'Ajustar recorte',
+          onTap: canAdjust ? _adjust : null,
+        ),
+        Tool(
+          id: 'notes',
+          icon: AppIcons.notes,
+          label: 'Jugadas',
+          tooltip: _d.hasNotes
+              ? 'Editar jugadas y texto'
+              : 'Añadir jugadas y texto',
+          onTap: _openNotes,
+        ),
+        if (canShare)
+          Tool(
+            id: 'share-pgn',
+            icon: AppIcons.share,
+            label: 'PGN',
+            tooltip: 'Compartir o copiar PGN',
+            onTap: () => unawaited(
+              _actions.sharePgn(context, _session.pgnOf(_d), fen: _d.fen),
+            ),
+          )
+        else ...[
+          Tool(
+            id: 'copy-pgn',
+            icon: AppIcons.copy,
+            label: 'PGN',
+            tooltip: 'Copiar PGN',
+            onTap: () => unawaited(
+              _actions.copy(context, _session.pgnOf(_d), 'PGN copiado'),
             ),
           ),
-        ),
-        IconButton(
-          key: const ValueKey('copy-fen'),
-          tooltip: 'Copiar FEN',
-          onPressed: copy,
-          icon: const AppIcon(AppIcons.copy),
+          Tool(
+            id: 'copy-fen',
+            icon: AppIcons.copy,
+            label: 'FEN',
+            tooltip: 'Copiar FEN',
+            onTap: () => unawaited(
+              _actions.copy(context, _d.fen, 'FEN copiado'),
+            ),
+          ),
+        ],
+        Tool(
+          id: 'lichess',
+          icon: AppIcons.openExternal,
+          label: 'Lichess',
+          tooltip: 'Analizar en Lichess',
+          primary: true,
+          onTap: () => unawaited(_actions.openLichess(context, _d)),
         ),
       ],
     );
   }
 }
 
-/// "Ver desde las negras": a toggle that is filled (the tuned secondary container) only while it is on. Off it is
-/// a bare icon like its neighbour "Ajustar recorte".
-class _FlipButton extends StatelessWidget {
-  const _FlipButton({required this.selected, required this.onPressed});
+/// The sheet of a diagram: flush to the sides with a rule above and below on a phone, boxed when wider.
+class _Sheet extends StatelessWidget {
+  const _Sheet({required this.child});
 
-  final bool selected;
-  final VoidCallback onPressed;
+  final Widget child;
 
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    return IconButton(
-      key: const ValueKey('flip'),
-      tooltip: selected ? 'Ver desde las blancas' : 'Ver desde las negras',
-      isSelected: selected,
-      onPressed: onPressed,
-      icon: const AppIcon(AppIcons.flip),
-      selectedIcon: const AppIcon(AppIcons.flip),
-      style: ButtonStyle(
-        backgroundColor: WidgetStateProperty.resolveWith(
-          (states) => states.contains(WidgetState.selected)
-              ? scheme.secondaryContainer
-              : Colors.transparent,
-        ),
-        foregroundColor: WidgetStateProperty.resolveWith(
-          (states) => states.contains(WidgetState.selected)
-              ? scheme.onSecondaryContainer
-              : scheme.onSurface,
-        ),
-      ),
+    final line = BorderSide(color: scheme.outlineVariant);
+    final flat = MediaQuery.sizeOf(context).width < Breakpoint.flush;
+    return Material(
+      color: scheme.surfaceContainerLow,
+      shape: flat
+          ? Border(top: line, bottom: line)
+          : RoundedRectangleBorder(
+              side: line,
+              borderRadius: BorderRadius.circular(Corner.container),
+            ),
+      clipBehavior: flat ? Clip.none : Clip.antiAlias,
+      child: child,
     );
   }
 }
@@ -968,35 +969,10 @@ class _DoubtMarks extends CustomPainter {
       color != old.color || !listEquals(doubts, old.doubts);
 }
 
-/// The disc of the turn control: White's is white, Black's is black, in any theme (it is a piece colour, not a
-/// text colour), each with a ring that keeps it visible on light and dark segments.
-class _Disc extends StatelessWidget {
-  const _Disc({required this.filled});
-
-  final bool filled;
-
-  @override
-  Widget build(BuildContext context) => ExcludeSemantics(
-    child: SizedBox.square(
-      dimension: 18,
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          color: filled ? BoardMarks.pieceBlack : BoardMarks.pieceWhite,
-          border: Border.all(
-            color: filled ? BoardMarks.pieceWhite : BoardMarks.pieceBlack,
-            width: 2,
-          ),
-        ),
-      ),
-    ),
-  );
-}
-
 // ------------------------------------------------------------------------------------------------ skeleton
 
-/// A block-shaped placeholder for a board that is located but not read yet: the same surface and metrics, the
-/// empty board of the chosen stone where the reading will appear, bars where the text will be. It pulses softly, except
+/// A block-shaped placeholder for a board that is located but not read yet: the same sheet and metrics, the empty
+/// board of the chosen ink where the reading will appear, bars where the text will be. It pulses softly, except
 /// when the system asks to remove animations.
 class DiagramSkeleton extends StatefulWidget {
   const DiagramSkeleton({super.key});
@@ -1049,46 +1025,56 @@ class _DiagramSkeletonState extends State<DiagramSkeleton>
       label: 'Leyendo un diagrama',
       container: true,
       child: ExcludeSemantics(
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            color: scheme.surfaceContainerLow,
-            borderRadius: BorderRadius.circular(Corner.container),
-          ),
-          child: Padding(
-            padding: const EdgeInsets.all(_pad),
-            child: LayoutBuilder(
-              builder: (context, c) => FadeTransition(
-                opacity: _opacity,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    RowHeaderSlot(
-                      child: Row(
-                        children: [
-                          // a quiet plate: the shape of the numeral plate, no enamel, no rule
-                          _bar(context, _skeletonPlateHeight, width: 62),
-                          const SizedBox(width: Space.md),
-                          _bar(context, 16, width: 140),
-                        ],
+        child: _Sheet(
+          child: LayoutBuilder(
+            builder: (context, c) => FadeTransition(
+              opacity: _opacity,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  RowHeaderSlot(
+                    child: DecoratedBox(
+                      position: DecorationPosition.foreground,
+                      decoration: BoxDecoration(
+                        border: Border(
+                          bottom: BorderSide(color: scheme.outlineVariant),
+                        ),
+                      ),
+                      child: SizedBox(
+                        height: minTarget,
+                        child: Row(
+                          children: [
+                            SizedBox(
+                              width: numberCellWidth,
+                              child: Center(
+                                child: _bar(context, 26, width: 18),
+                              ),
+                            ),
+                            const SizedBox(width: _pad),
+                            _bar(context, 16, width: 140),
+                          ],
+                        ),
                       ),
                     ),
-                    const SizedBox(height: Space.sm),
-                    _bar(context, minTarget),
-                    const SizedBox(height: Space.md),
-                    BoardView.preview(
+                  ),
+                  const SizedBox(height: Space.sm),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: _pad),
+                    child: BoardView.preview(
                       grid: List<int>.filled(64, 0),
-                      size: c.maxWidth,
+                      size: c.maxWidth - 2 * _pad,
                       showCoordinates: true,
                       semanticLabel: 'Tablero vacío',
                     ),
-                    const SizedBox(height: Space.md),
-                    _bar(context, minTarget),
-                    const SizedBox(height: Space.md),
-                    Row(children: [_bar(context, minTarget, width: 190)]),
-                    const SizedBox(height: Space.xs),
-                    _bar(context, minTarget),
-                  ],
-                ),
+                  ),
+                  const SizedBox(height: Space.sm),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: _pad),
+                    child: _bar(context, minTarget),
+                  ),
+                  const SizedBox(height: Space.sm),
+                  _bar(context, toolHeight),
+                ],
               ),
             ),
           ),

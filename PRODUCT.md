@@ -56,7 +56,8 @@ Es software libre.
 
 ## Brand Commitments
 
-- Nombre visible: «Chess to PGN». Icono de la app ya publicado (`app/tool/make_icons.py`).
+- Nombre visible: «Chess to PGN». Icono: caballo color papel sobre azul bolígrafo (`app/tool/make_icons.py`).
+- Identidad visual «Planilla» (ver [`DESIGN.md`](DESIGN.md)), elegida a petición del autor para sustituir a «Plaza».
 - Voz: directa, de usuario a usuario, sin tecnicismos de visión artificial; honesta sobre lo que no sabe
   («casillas dudosas», «no se detectó ningún tablero»).
 
