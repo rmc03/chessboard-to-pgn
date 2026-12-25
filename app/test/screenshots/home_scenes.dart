@@ -306,7 +306,7 @@ void registerHomeScenes() {
     readImage: _read,
     setup: _session(
       [Capture.three],
-      (t) => notes(t, '1... Ra4 2. Tc8', open: true),
+      (t) => notes(t, '1... Ra4 2. Tc2', open: true),
     ),
     desktop: false,
   );
