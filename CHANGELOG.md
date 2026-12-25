@@ -11,6 +11,9 @@ Comprobado con pruebas automáticas y capturas de pantalla generadas; no se ha p
   listo para importar en un Estudio de Lichess.
 - **Casillas tapadas**: en diagramas en blanco y negro, lo que queda bajo un botón o un contador de color se marca como
   dudoso en lugar de leerse como si nada.
+- **Modelo nuevo (v5)**: lee mejor libros impresos y muchos más diseños de piezas, y se equivoca sin avisar mucho menos
+  (99 casillas frente a 667 en 1.800 diagramas sintéticos de prueba).
+- **Capturas ampliadas** o de móviles con más resolución: la cuadrícula ya no se descuadra.
 
 ## 0.3.0
 

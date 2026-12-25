@@ -6,7 +6,7 @@ Las fotos de tableros físicos son un objetivo posterior y requerirán una captu
 
 > Estado: **prototipo de referencia en Python** (`prototype/`) y **app Flutter de prueba** (`app/`, Android + Windows).
 > Modelos en [`models/`](models/) (cada uno 212 KiB, mismo `model_contract.json`):
-> - `squares.tflite` — **v3**, genérico + adaptado a la tipografía de un libro real de problemas.
+> - `squares.tflite` — **v5** (app 0.4.0): v3 reentrenado con muchos más estilos de diagrama y casillas de tres libros más.
 > - `squares_generic_v2.tflite` — v2, solo estilos sintéticos (falla en el libro, ver abajo).
 
 ## App Flutter de prueba
@@ -14,6 +14,36 @@ Las fotos de tableros físicos son un objetivo posterior y requerirán una captu
 App con estilo «Plaza» (elegir capturas → tableros con las casillas dudosas resaltadas → corregir → guardar, compartir o copiar PGN),
 con el modelo ejecutado en Dart puro. Contexto de producto en [`PRODUCT.md`](PRODUCT.md) y diseño en [`DESIGN.md`](DESIGN.md). Ver [`app/README.md`](app/README.md). `.github/workflows/build.yml` compila Android (APK por
 arquitectura y universal) y Windows con cada `push` a `main` y publica un release de GitHub por versión.
+
+## Modelo v5: tres libros más (app 0.4.0)
+
+v5 parte de los pesos de v3 (con una penalización por alejarse de ellos) y añade: 21 juegos de piezas SVG más, dos
+tipografías de diagramas impresos (con su propio rayado) y casillas reales de cuatro capturas de tres libros (finales en
+español, una enciclopedia de finales y uno de estructuras de peones). La columna «sin estos libros» es el mismo
+entrenamiento **sin** esas casillas reales: es la medida honesta de cómo se lee un libro que el modelo no ha visto.
+
+| Tableros exactos (capturas de móvil) | v3 | sin estos libros | v5 (**no independiente**) |
+|---|---|---|---|
+| Finales en español, 3 tableros, 1,0× | 0/3 | 1/3 | 3/3 |
+| Enciclopedia, 15 tableros, 1,0× | 14/15 | 15/15 | 15/15 |
+| Enciclopedia, 0,5× | 9/15 | 14/15 | 15/15 |
+| Enciclopedia, 2,0× | 8/15 | 10/15 | 14/15 |
+| Estructuras de peones, 2 tableros, 0,5× a 2,0× | 2/2 | 2/2 | 2/2 |
+
+En 1.800 diagramas sintéticos nuevos (300 por familia de piezas), lo que más importa: las casillas mal leídas **sin
+aviso** (confianza ≥ 0,9) bajan de 667 (241 tableros) con v3 a 99 (64 tableros) con v5, y las casillas correctas marcadas
+como dudosas, de 646 a 349. Las familias son las del entrenamiento: son tableros nuevos de estilos conocidos.
+
+Límites:
+
+- Un libro nuevo puede seguir leyéndose mal **sin aviso**: sin sus casillas, el modelo tomaba peones negros del libro de
+  finales por alfiles con confianza 1,0. La solución es etiquetar unas páginas (ver «Adaptar a un libro nuevo»).
+- Las capturas del libro de finales solo tienen reyes y peones: el resto de sus piezas no está comprobado.
+- No se ha vuelto a medir el primer libro (el de la tabla siguiente): sus capturas no están en el repositorio.
+- En una de las imágenes de prueba sintéticas v5 ve un peón en una casilla vacía; la marca como dudosa (0,59).
+
+Con capturas ampliadas (móviles de más resolución) la cuadrícula se descuadraba; desde 0.4.0, si el ajuste contradice el
+marco del diagrama se usa el marco.
 
 ## Resultados con capturas reales de un libro (modelo v3)
 
@@ -90,7 +120,9 @@ nuevos habrá errores: hay que ampliar los estilos de pieza (ver abajo) antes de
   su propia adaptación (ver «Adaptar a un libro nuevo») o más estilos de entrenamiento; permitir que el usuario
   aporte diagramas corregidos como datos de ajuste.
 - **Licencia de los pesos:** v2 se entrenó con renders de cburnett (GPLv2+ / CC BY-SA) y fuentes DejaVu/FreeFont;
-  v3 además con casillas recortadas de capturas de un libro con copyright. Las capturas, las casillas y las
+  v3 además con casillas recortadas de capturas de un libro con copyright. v5 añade renders de los juegos SVG de la app
+  y de PyChess (licencias distintas según el juego, algunas no comerciales), las tipografías SkakNew y AlphaDia de TeX Live
+  y casillas de tres libros más con copyright. Las capturas, las casillas y las
   etiquetas **no** están en el repositorio (`prototype/data/` está en `.gitignore`), pero los pesos sí. Decidir la
   licencia del repositorio y de los pesos con eso en cuenta antes de publicar.
 - El detector de varios tableros exige un marco fino alrededor de cada diagrama y encuentra casi todos desde ~0,5× de una
@@ -124,6 +156,19 @@ Ningún modelo garantiza el 100 % de aciertos, así que la app tendrá una **pan
 | Entrenamiento | Python + Keras + `python-chess`, fuera del móvil, con datos sintéticos |
 
 Descartado: YOLO de Ultralytics (AGPL-3.0, más pesado y innecesario para diagramas planos).
+
+Para mejorar el modelo actual sin partir de cero, si se conocen las posiciones de algunos tableros del libro nuevo:
+
+```bash
+# posiciones.json: {"pagina1": ["colocación del tablero 1", "colocación del tablero 2"]} en orden de lectura
+# (null = tablero sin etiquetar; x = casilla que no se ve)
+PYTHONPATH=. python -m chessdiag.book fen --pages data/libro/pages --labels data/libro/posiciones.json --out data/libro
+PYTHONPATH=. python -m chessdiag.train --init ../models/squares.tflite --anchor 1e-4 --lr 7e-4 --boards 9000 \
+    --book data/libro/book_cells.npz --book-fraction 0.25 --out runs/libro
+```
+
+Los juegos SVG de PyChess y las tipografías de diagramas se buscan en `CHESSDIAG_PIECES` y `CHESSDIAG_FONTS` (paquetes
+`pychess` y `texlive-games` de Debian/Ubuntu); sin ellos se entrena con menos estilos.
 
 ## Pipeline (lo que la app debe replicar)
 

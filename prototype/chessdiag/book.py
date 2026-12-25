@@ -36,7 +36,7 @@ from PIL import Image
 
 from . import CLASSES
 from .fen import grid_to_placement, suggest_turn, to_fen, validate
-from .locate import find_board, find_boards
+from .locate import find_board, find_boards, grid_of_frame
 from .squares import cut_squares
 
 CELL = 48  # pool resolution: close to the native size of phone screenshots
@@ -219,7 +219,7 @@ def from_fen(pages_dir: Path, positions: Path, out: Path) -> None:
             pad = 16
             ox, oy = max(0, int(x0) - pad), max(0, int(y0) - pad)
             crop = img[oy:int(y1) + pad, ox:int(x1) + pad]
-            square = cut_squares(crop, find_board(crop), CELL)
+            square = cut_squares(crop, grid_of_frame(crop, (x0 - ox, y0 - oy, x1 - ox, y1 - oy)), CELL)
             grid = parse_known(placement)
             for sq, k in enumerate(grid):
                 if k >= 0:
