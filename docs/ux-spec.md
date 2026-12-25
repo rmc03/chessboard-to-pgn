@@ -1,172 +1,129 @@
-# Especificación de UX y estilo visual — Chess to PGN 0.3 (mundo «Plaza»)
+# Especificación de UX y estilo visual — Chess to PGN 0.4 (mundo «Planilla»)
 
-Documento de trabajo para el rediseño. La verdad de producto está en [`PRODUCT.md`](../PRODUCT.md); aquí están las
-decisiones de diseño. Plataforma: Flutter, Material 3, Android (principal) y Windows (ventana ancha).
+Documento de trabajo del rediseño. La verdad de producto está en [`PRODUCT.md`](../PRODUCT.md) y el sistema visual,
+con sus valores, en [`DESIGN.md`](../DESIGN.md); aquí están las decisiones de diseño y la disposición de cada pantalla.
+Plataforma: Flutter, Material 3, Android (principal) y Windows (ventana ancha).
 Modo de la superficie (impeccable): **Operate** — el usuario viene a hacer una tarea; la marca vive en el detalle.
 
-## 1. Dirección: «Plaza» (elegida por el autor el 15-11-2026)
+## 1. Dirección: «Planilla»
 
-Referencia cultural: las mesas de ajedrez de piedra de las plazas y parques de España y Latinoamérica. Tablero de
-granito y terrazo embutido en la mesa, bancos de hierro pintados de verde municipal, placas esmaltadas con el nombre
-de la calle (letras blancas sobre placa de color, filete blanco interior, esquinas redondas pequeñas), la caliza al
-sol y, de noche, el ámbar de las farolas. Página de decisión: https://claude.ai/artifact/TwqKmawr4UQPszL18WmwGN
+La planilla de anotar partidas: papel frío, casillas regladas, tinta de bolígrafo azul y un marcador amarillo para lo
+que hay que volver a mirar. Sustituye a la dirección anterior («Plaza»: placas esmaltadas, piedra y Barlow) **a petición
+del autor** (25-12-2026), que quiso un estilo visual nuevo y una interfaz más compacta.
 
-El mundo aporta **tipo, paleta, densidad y un gesto propio**. La navegación y los controles siguen siendo los de
-Material 3, pero **sin las formas de serie de Material** (decisión del autor): nada de botones en cápsula ni contornos
-muy redondeados; el vocabulario de formas es el de las placas.
-
-- **Gesto propio: la placa esmaltada.** El número de cada diagrama es una placa verde con filete blanco interior y
-  esquinas de 6 dp, en Barlow Condensed («DIAGRAMA» pequeño encima, el número grande). La cabecera de cada captura
-  lleva una placa pequeña («CAPTURA 1»). El botón flotante «Añadir captura» y el botón principal de cada pantalla
-  también son placas (verde, filete interior). Nada más lleva filete: si todo es placa, nada lo es.
-- **Segundo rasgo: el tablero es una mesa de piedra.** Casillas de piedra con un moteado de terrazo casi invisible y
-  un marco de granito pulido de 3–6 dp con un bisel sutil (luz arriba-izquierda). Legible primero, textura después.
-- **Lo que se rechaza:** el gris oscuro con tablero verde liso de las webs de ajedrez, el Material por defecto
-  (cápsulas, morado, sombras), el papel crema con serifas.
-- **Escena de uso:** lector por la tarde-noche con el móvil (tema oscuro = la plaza de noche) y entrenador de día en
-  Windows (tema claro = la plaza a pleno sol). Los dos temas son de primera clase; por defecto se sigue al sistema.
+- **Gesto propio: la hoja reglada.** Cada diagrama es una hoja: cabecera con su número y lo que hay que mirar, tablero,
+  quién mueve (el cuadrado hueco o relleno que los libros ponen junto al diagrama) y una fila de casillas con nombre
+  para actuar. Las reglas separan, la tinta marca lo que se puede pulsar y el marcador señala la duda.
+- **Compacto es un requisito, no un adorno:** en un móvil de 412 × 915 dp el primer diagrama con todas sus acciones
+  cabe en pantalla, con el tablero a todo el ancho menos 12 dp por lado.
+- **Lo que se rechaza:** tarjetas con sombra, cápsulas, menús ⋮, el gris con tablero verde de las webs de ajedrez y el
+  Material por defecto.
+- **Direcciones descartadas** (quedan por si el autor quiere cambiar): «Informador» (blanco, negro y bermellón, diagramas
+  rayados, mayúsculas condensadas: agresiva, y el rayado se lee mal en el móvil) y «Nocturno» (ciruela y latón, serifa,
+  esquinas redondas: se parece a otras apps de ajedrez y el latón compite con el ámbar de duda).
 
 ## 2. Tokens
 
-### Paleta
+Los valores completos están en [`DESIGN.md`](../DESIGN.md) y en `app/lib/src/ui/tokens.dart` y `theme.dart`, que son los
+únicos archivos con colores escritos.
 
 | Rol | Claro | Oscuro |
 |---|---|---|
-| Carcasa (app bar, FAB, botón principal, placas) | verde banco `#1F5C46`, texto `#F4F1E8` | verde profundo `#143E30` (placas) / `#2E7A5E` donde haga falta contraste, texto `#E9EFE8` |
-| Fondo | caliza `#ECE8DF` | basalto `#0F1411` |
-| Bloque (superficie de diagrama) | piedra `#E0DBCD` | `#181F1B` |
-| Texto / secundario | `#1D2520` / `#4F5A52` | `#E4E8E0` / `#A9B3AA` |
-| Dudosa | ámbar `#D98E00` (marca), texto ámbar oscuro con contraste AA | farola `#FFB93D` |
-| Error | ladrillo `#A8432C` | `#D9694C` |
+| Fondo y barra superior | papel `#F4F6FB` | mesa azul noche `#0E1220` |
+| Hoja de diagrama, barra de exportar, hojas inferiores | `#FFFFFF` | `#161B2E` |
+| Primario (bolígrafo) | `#2440B3` | `#AEBBFF` |
+| Texto / secundario | `#141A30` / `#4A5373` | `#E8EBF7` / `#ACB4D0` |
+| Dudosa (marcador y marca en el tablero) | `#FFE27A` / `#D98E00` | `#4D3D07` / `#FFB93D` |
+| Error | `#B3261E` | `#FF9D93` |
 
-- El esquema Material se construye a partir de estos valores (no de una semilla genérica): `primary` = verde banco,
-  superficies = caliza/piedra (claro) y basalto (oscuro). Todo color de la interfaz sale de **roles**; los hex solo
-  viven en `tokens.dart`. Contraste AA verificado por prueba en ambos temas.
-- El ámbar solo significa «dudosa» y el ladrillo solo «error»: no se usan como adorno.
+- **Tintas del tablero** (ajuste «Tinta»): Azul (defecto), Verde, Sepia, Rojo y Grafito. Solo cambian el tablero.
+  Casillas oscuras en tono medio (L* 55–65) para que piezas blancas y negras se lean; el tablero es igual en los dos
+  temas.
+- **Estilos** (ajuste «Estilo»): Liso (defecto), Rayado (casillas oscuras rayadas en la tinta) e Impreso (rayado negro
+  sobre blanco, como un libro).
+- **Formas:** 4 dp en controles, 8 dp en contenedores; nunca cápsulas. Sin sombras.
+- **Tipografía** (incluida, OFL): Literata (cabeceras y números de diagrama), Schibsted Grotesk (interfaz), Sofia Sans
+  Condensed (etiquetas de la fila de acciones y nombres de campo) y JetBrains Mono (FEN y PGN).
+- **Rejilla** 4 dp: 4, 8, 12, 16, 24, 32. Objetivos táctiles ≥ 48 dp.
+- **Movimiento:** 150–250 ms, solo para cambios de estado; con «quitar animaciones», corte.
 
-### Piedras del tablero (sustituyen a las «tintas»)
-
-El ajuste «Tinta» pasa a ser **«Piedra»**: cambia solo el tablero; la carcasa es siempre verde banco.
-
-| id | Nombre | Casilla clara | Casilla oscura |
-|---|---|---|---|
-| `serpentina` (defecto) | Serpentina | travertino `#E8E1CD` | serpentina `#76927F` |
-| `pizarra` | Pizarra | mármol blanco `#E9E8E4` | pizarra `#7D8590` |
-| `alicante` | Rojo Alicante | crema `#EADFCC` | mármol rojo `#A8776A` |
-| `nogal` | Nogal | arce `#EBD9B8` | nogal `#9C7653` |
-| `granito` | Granito | granito claro `#E3E1DA` | granito gris `#8F918C` |
-
-Las casillas oscuras quedan en tono medio (L* 55–65) para que piezas blancas y negras se lean en ambas; el marco es
-granito `#4A4C48`. El tablero es igual en tema claro y oscuro. Valores de partida: la prueba de contraste manda.
-
-### Formas
-
-- Radio 6 dp en botones, segmentados, etiquetas (chips), campos y FAB; 10 dp en bloques de diagrama y hojas
-  inferiores (solo esquinas superiores). Nada de cápsulas (`StadiumBorder`) ni radios de 20 dp.
-- Contornos de 1 dp en `outline`; el seleccionado de segmentados y chips es un relleno de piedra más oscura
-  (`secondaryContainer`) con texto fuerte, sin marca de verificación salvo donde el color sea el único indicio.
-- Placas: relleno carcasa, filete interior de 1,5 dp en el color del texto a 3 dp del borde, radio 6 dp.
-- Sin sombras: elevación tonal.
-
-### Tipografía (fuentes incluidas, licencia OFL)
-
-- **Barlow** (400/500/600/700): todo el texto de interfaz.
-- **Barlow Condensed** (600/700): placas, numerales, título de la cabecera. No en botones ni cuerpo.
-- **JetBrains Mono** (400/500): solo FEN y PGN.
-- Escala de Material (`display/headline/title/body/label`), razón ~1,2. Etiquetas de botón en Barlow 600, sin
-  mayúsculas forzadas. Cifras tabulares en numerales y contadores. Respeta el tamaño de fuente del sistema.
-
-### Espaciado y tamaño
-
-Rejilla de 4 dp: 4, 8, 12, 16, 24, 32. Margen lateral 16 dp (24 dp desde 600 dp). Objetivos táctiles ≥ 48 dp.
-
-### Movimiento
-
-150–250 ms, curvas estándar de M3; solo para cambios de estado (Leído/Original, hoja inferior, progreso, cambio de
-piedra en Ajustes). Con «quitar animaciones»: corte.
+Ajustes guardados por la versión 0.3 (piedras y estilo «piedra») se convierten solos a las tintas y al estilo Liso.
 
 ## 3. Tablero y piezas
 
-- `BoardView`: piedra elegida, **estilo** (`piedra` = textura de terrazo + marco de granito, por defecto; `liso` =
-  casillas planas con filete fino; `impreso` = casillas oscuras rayadas en negro, como en los libros), coordenadas
-  opcionales, orientación.
-- Piezas SVG elegibles; por defecto **Cburnett** (su contorno negro constante se lee en la piedra de tono medio).
-- **Casilla dudosa:** anillo ámbar de 2 dp con filete oscuro + esquina doblada (triángulo) ámbar; en oscuro, además,
-  un leve halo de farola. Nunca por color solo.
-- Casilla seleccionada: anillo verde carcasa de 3 dp con filete blanco exterior (visible en ambos temas).
-- Las piezas nunca dependen de fuentes del sistema.
+- `BoardView`: tinta, estilo, coordenadas opcionales dentro de las casillas del borde (sin franja aparte), orientación y
+  un filete de 1–2 dp.
+- Piezas SVG elegibles (cinco juegos); por defecto **Cburnett**. Las piezas nunca dependen de fuentes del sistema.
+- **Casilla dudosa:** filete ámbar de 2 dp con borde oscuro y esquina doblada; en oscuro, además, un leve halo. Nunca
+  solo por color.
+- **Casilla seleccionada:** anillo azul de 3 dp (oscurecido hasta 3,2:1 sobre la tinta) con filete blanco.
 
-## 4. Arquitectura de pantallas
+## 4. Pantallas
 
 ### 4.1 Inicio / sesión (`/`)
 
-Barra superior: título «Chess to PGN» (Archivo Condensed), acción **Ajustes**. Si hay diagramas: menú con «Vaciar
-sesión».
+Barra superior de 52 dp: «Chess to PGN» y **Ajustes**, con una regla gruesa debajo.
 
-**Vacío (primera vez):** no es un cartel centrado. Arriba, un diagrama de ejemplo real dibujado con el tablero y las
-piezas actuales (enseña el resultado); debajo tres pasos numerados en una lista compacta (1 Haz una captura de la
-página · 2 Elígela aquí · 3 Revisa y exporta) y el botón principal **Elegir captura**. Texto corto sobre privacidad:
-«Todo se procesa en el dispositivo.»
+**Vacío (primera vez):** «Pasa tus diagramas a PGN», un diagrama de ejemplo dibujado con el tablero y las piezas
+actuales (con su número, «2 casillas dudosas» y «Ejemplo»), tres pasos numerados (haz una captura de la página, elige la
+imagen, revisa y exporta) y, fijo abajo, **Elegir captura** con «Todo se procesa en el dispositivo.» En ancho ≥ 840 dp,
+el ejemplo y los pasos van lado a lado.
 
-**Con diagramas:** lista de diagramas agrupados por captura («Captura 1 · 3 diagramas»), cada uno como *bloque de
-diagrama* (4.2). FAB extendido **Añadir captura** (única acción primaria): la sesión **acumula** capturas, no se
-borra al añadir otra. Barra inferior de exportación del conjunto: «N diagramas» + **Guardar .pgn** (botón tonal) +
-**Compartir** (solo Android) + copiar PGN en el menú.
+**Con diagramas:** grupos por captura. La cabecera de captura es una sola fila: miniatura, «CAPTURA 1», «3 diagramas»,
+recortar otro tablero y quitar. Debajo, una hoja por diagrama (4.2). La sesión **acumula** capturas. Barra inferior bajo
+una regla gruesa: «N diagramas» (y «N con avisos», que lleva al primero), **Guardar .pgn**, **Compartir** (Android) o
+**Copiar PGN** (Windows) y **Añadir captura** (botón de 48 dp en móvil; FAB extendido desde 600 dp). Donde no caben las
+etiquetas, quedan solo los iconos. Al final de la lista, **Quitar todas las capturas**.
 
-**Leyendo:** el grupo de la captura aparece al instante con *esqueletos* de bloque (uno por tablero encontrado) y una
-línea de progreso «Leyendo 2 de 4…» con `LinearProgressIndicator` bajo la cabecera. Nunca un spinner a pantalla
-completa. La lista ya leída sigue siendo utilizable.
+**Leyendo:** el grupo aparece al instante con hojas-esqueleto y «Leyendo 2 de 4…» con una barra de progreso bajo la
+cabecera. Nunca un indicador a pantalla completa; lo ya leído se puede usar.
 
-**Fallos:** banda en línea dentro del grupo de esa captura, con causa y salida: «No se encontró ningún tablero en esta
-captura.» + botón **Recortar a mano**. Errores inesperados: mensaje + «Reintentar».
+**Fallos:** banda dentro del grupo de esa captura, con causa y salida: «No se encontró ningún tablero en esta captura.
+Si el diagrama es pequeño, recórtalo a mano.» (**Recortar a mano** · **Quitar captura**) o «No se pudo leer esta
+captura. Inténtalo de nuevo.» (**Reintentar** · **Quitar captura**).
 
-**Ancho:** < 600 dp una columna; ≥ 840 dp dos columnas de bloques; ≥ 1240 dp tres. Contenido con ancho máximo y
-márgenes; en Windows todo es alcanzable con teclado y tiene foco visible.
+**Ancho:** por debajo de 480 dp las hojas van de borde a borde; desde ahí van enmarcadas, centradas y con 440 dp como
+máximo; ≥ 840 dp dos columnas y ≥ 1240 dp tres. En una fila, las cabeceras igualan su altura y las filas de acciones
+se alinean abajo.
 
-### 4.2 Bloque de diagrama
+### 4.2 Hoja de diagrama
 
 De arriba abajo:
 
-1. **Encabezado:** numeral grande (Archivo Condensed 700, tinta) + a su derecha estado en una línea:
-   «2 casillas dudosas» (icono de aviso, ámbar) / «Posición imposible: …» (icono de error) / nada si todo está bien.
-   A la derecha, menú ⋮.
-2. **Comparador:** control segmentado **Leído | Original**. «Leído» = `BoardView` editable; «Original» = el recorte de
-   la captura a la misma medida y posición, para comparar alternando (fundido de 150 ms). Mantener pulsado el
-   tablero muestra el original mientras dure la pulsación.
-3. **Pie del diagrama (turno):** segmentado **Mueven blancas | Mueven negras** con el disco ○/● del color. Si la
-   posición fuerza el turno (un rey en jaque), se fija y se explica en una línea.
-4. **Enroques:** `FilterChip` solo para los enroques que la colocación permite (Blancas O-O, Blancas O-O-O, Negras
-   O-O, Negras O-O-O), activos por defecto. Si ninguno es posible, la fila no aparece.
-5. **Jugadas y texto** (0.4.0): botón de texto «Añadir jugadas y texto»; cuando hay algo, una fila con el nombre (o el
-   texto) y «6 jugadas, todas legales.» o la primera jugada que no lo es (cuenta como aviso al exportar). Abre una hoja
-   inferior con **Nombre del capítulo**, **Texto del libro** y **Jugadas**; se guarda al escribir y las jugadas se
-   comprueban contra el tablero en cada cambio.
-6. **Acciones:** **Analizar en Lichess** (tonal, la principal del bloque), **Copiar FEN** (texto). En ⋮: Copiar PGN,
-   Compartir este diagrama (Android), Ver desde las negras (gira 180° la lectura), Ajustar recorte, Eliminar
-   (con «Deshacer» en la snackbar).
-7. **FEN** en una línea monoespaciada, seleccionable, con elipsis; tocarla la copia.
+1. **Cabecera** reglada en tres celdas: número (Literata, tinta), estado y **quitar**. El estado es «N casillas dudosas
+   · Revisar» sobre una banda de marcador (botón), «Posición imposible» en rojo con el primer motivo (con «Cambiar
+   turno» si lo arregla, y la banda de dudas debajo si las hay) o un discreto «Nada por revisar».
+2. **Tablero** a todo el ancho. Mantener pulsado muestra el original de la captura (la primera vez se avisa con una línea
+   bajo el primer tablero; en ventanas de varias columnas, con un aviso breve abajo). Tocar una casilla la edita.
+3. **Quién mueve:** segmentado **Mueven blancas | Mueven negras**, cada uno con su cuadrado. Si un jaque fuerza el
+   turno, se fija y una línea con candado lo explica.
+4. **Enroques:** una línea con chips solo para los posibles (cada uno con el cuadrado de su bando), activos por defecto.
+5. **Jugadas y texto** (cuando hay algo): una fila reglada con el nombre del capítulo (o el texto) y «6 jugadas, todas
+   legales.» o la primera que no lo es (cuenta como aviso al exportar).
+6. **Fila de acciones**, casillas con icono y nombre: **Original** · **Voltear** · **Recorte** · **Jugadas** · **PGN**
+   (compartir o copiar; en Windows también **FEN**) · **Lichess** (rellena: la principal). Si las etiquetas no caben,
+   dos filas. En Android, **Copiar FEN** está en la hoja de compartir, con la línea FEN.
 
-Editar una casilla: tocarla abre una **hoja inferior** (no un diálogo) con título «Casilla e4», la opción «Vacía» y
-dos filas de seis piezas (blancas / negras) con objetivos de 48 dp y la actual resaltada. Un toque aplica y cierra.
-Si la casilla era dudosa y la lectura era correcta, la hoja ofrece **«Está bien»** para confirmarla.
-«Revisar dudosas»: tocar el estado del encabezado abre la hoja de la primera casilla dudosa y, al resolverla, pasa a
-la siguiente.
+**Editar una casilla:** hoja inferior «Casilla e4» con lo que se leyó junto al recorte original, dos filas de seis
+piezas, **Vacía** y, si era dudosa, **Está bien**. «Revisar» encadena las dudosas en la misma hoja («Dudosa 2 de 3»).
+
+**Jugadas y texto:** hoja inferior con **Nombre del capítulo**, **Texto del libro** y **Jugadas**; se guarda al escribir
+y las jugadas se comprueban contra el tablero en cada cambio.
+
+**Quitar** un diagrama o una captura no pide confirmación: aviso con **Deshacer**.
 
 ### 4.3 Recortar a mano
 
-Pantalla completa con la captura. **Pellizcar para ampliar y arrastrar** (`InteractiveViewer`), rectángulo con cuatro
-esquinas de 48 dp y bordes arrastrables, exterior atenuado, rejilla 8×8 tenue dentro del rectángulo para alinear.
-Al arrastrar una esquina, **lupa** junto al dedo. Barra inferior: «Restablecer» y botón principal **Leer este
-tablero**. Ayuda de una línea: «Encierra el tablero; no hace falta que sea exacto.»
+Pantalla completa con la captura sobre fondo oscuro. Pellizcar o rueda para ampliar, botones de zoom, rectángulo con
+cuatro esquinas de 48 dp y bordes arrastrables, rejilla 8×8 dentro del rectángulo y **lupa** al arrastrar. Barra inferior
+de una regla gruesa: ayuda corta, **Restablecer** y **Leer este tablero** (el único botón relleno).
 
 ### 4.4 Ajustes
 
-Pantalla propia (en ancho ≥ 840 dp, diálogo ancho). Secciones:
+Vista previa del tablero fija arriba (en ancho ≥ 840 dp, en su propia columna). Secciones:
 
-- **Apariencia:** Tema (segmentado Sistema / Claro / Oscuro) · Piedra (cinco muestras con nombre: un trozo de
-  tablero de esa piedra; la elegida con marca) — el cambio se ve al instante en una vista previa fija arriba.
-- **Tablero:** Estilo (Piedra / Liso / Impreso) · Coordenadas (interruptor) · Piezas (rejilla de vistas previas con caballo y
-  rey de cada color, nombre del juego y autor).
+- **Apariencia:** Tema (Sistema / Claro / Oscuro) y **Tinta del tablero** (cinco muestras con nombre).
+- **Tablero:** **Estilo** (Liso / Rayado / Impreso), Coordenadas y **Piezas** (rejilla de vistas previas con autor).
 - **Acerca de:** versión, «Todo se procesa en el dispositivo», licencias (piezas, fuentes y paquetes).
 
 Los ajustes se guardan (`shared_preferences`) y se aplican en vivo.
@@ -174,16 +131,18 @@ Los ajustes se guardan (`shared_preferences`) y se aplican en vivo.
 ## 5. Textos
 
 Español, tuteo, frases cortas. Los botones nombran la acción («Guardar .pgn», «Leer este tablero»). Los errores dicen
-qué pasó y cómo seguir. Sin signos de exclamación ni jerga de visión artificial. «Diagrama», «casilla dudosa»,
-«captura», «recorte».
+qué pasó y cómo seguir. Sin exclamaciones ni jerga de visión artificial. «Diagrama», «casilla dudosa», «captura»,
+«recorte».
 
 ## 6. Accesibilidad
 
-Contraste AA (4,5:1 texto, 3:1 texto grande y elementos gráficos). `Semantics` en tablero («e4, caballo blanco,
-dudosa»), en muestras de tinta y juegos de piezas. Foco visible y orden lógico con teclado en Windows. Todo
-funciona a tamaño de fuente 1,3× sin recortes.
+Contraste AA (4,5:1 texto, 3:1 texto grande y gráficos) en los dos temas, comprobado por pruebas. `Semantics` en tablero
+(«e4, caballo blanco, dudosa»), en la fila de acciones (un nodo por casilla, con la acción entera como nombre), en las
+muestras de tinta y en los juegos de piezas. Foco visible y orden lógico con teclado en Windows. Todo funciona a tamaño
+de fuente 1,3× sin recortes. Objetivos táctiles de 48 dp.
 
 ## 7. Verificación
 
-Arnés de capturas (`flutter test` con fuentes reales) que genera PNG de cada pantalla y estado en claro y oscuro a
-tamaño de móvil (412×915 dp) y de ventana (1280×800 dp). Ningún cambio de UI se da por bueno sin mirar las capturas.
+Arnés de capturas (`flutter test` con fuentes reales) que genera PNG de cada pantalla y estado en claro y oscuro a tamaño
+de móvil (412×915 dp, también a 1,3×) y de ventana (1280×800 dp). `test/ui/compactness_test.dart` comprueba que el primer
+diagrama con sus acciones cabe en el móvil. Ningún cambio de UI se da por bueno sin mirar las capturas.

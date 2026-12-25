@@ -11,6 +11,14 @@ Comprobado con pruebas automáticas y capturas de pantalla generadas; no se ha p
   listo para importar en un Estudio de Lichess.
 - **Casillas tapadas**: en diagramas en blanco y negro, lo que queda bajo un botón o un contador de color se marca como
   dudoso en lugar de leerse como si nada.
+- **Estilo nuevo, «Planilla»**: papel frío, tinta azul de bolígrafo y marcador amarillo para lo dudoso, esquinas
+  rectas, tipografía Literata y Schibsted Grotesk, icono nuevo. Los ajustes de tablero anteriores se conservan
+  («piedra» pasa a ser «tinta»).
+- **Más compacta**: en un móvil caben el diagrama entero y todas sus acciones en una pantalla (antes no cabían), con el
+  tablero a todo el ancho.
+- **Acciones con nombre** bajo cada diagrama (Original, Voltear, Recorte, Jugadas, PGN y Lichess), y quitar en la
+  cabecera. El FEN se copia desde la hoja de compartir (en Windows sigue siendo un botón).
+- **Estilos de tablero**: Liso, Rayado e Impreso, con cinco tintas.
 
 ## 0.3.0
 

@@ -1,176 +1,176 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-11-16T01:30:23Z",
+  "generatedAt": "2026-12-25T00:00:00Z",
   "title": "Design System: Chess to PGN",
   "extensions": {
     "colorMeta": {
-      "park-bench-green": {
+      "ballpoint": {
         "role": "primary",
-        "displayName": "Park-Bench Green",
-        "canonical": "#1f5c46",
+        "displayName": "Ballpoint",
+        "canonical": "#2440b3",
         "tonalRamp": [
-          "#1b3229",
-          "#23674e",
-          "#329571",
-          "#44c093",
-          "#72cfae",
-          "#a0dfc8",
-          "#c6ecde",
-          "#eef6f3"
+          "#0c153b",
+          "#15266a",
+          "#20389d",
+          "#2b4cd4",
+          "#627adf",
+          "#95a5ea",
+          "#c4cdf3",
+          "#eaedfb"
         ]
       },
-      "selected-mint": {
+      "ballpoint-wash": {
         "role": "secondary",
-        "displayName": "Selected Mint",
-        "canonical": "#bbd4c4",
+        "displayName": "Ballpoint Wash",
+        "canonical": "#cfd9fb",
         "tonalRamp": [
-          "#212b25",
-          "#355441",
-          "#4d7a5d",
-          "#669e7a",
-          "#8bb69b",
-          "#b1cebb",
-          "#d0e1d6",
-          "#f1f4f2"
+          "#051342",
+          "#0a2276",
+          "#0f33ae",
+          "#1445eb",
+          "#5175f0",
+          "#89a2f5",
+          "#bdcbfa",
+          "#e7ecfd"
         ]
       },
-      "street-lamp-mark": {
+      "highlighter": {
         "role": "tertiary",
-        "displayName": "Street-Lamp Amber",
+        "displayName": "Highlighter",
+        "canonical": "#ffe27a",
+        "tonalRamp": [
+          "#473800",
+          "#806400",
+          "#bd9400",
+          "#ffc700",
+          "#ffd642",
+          "#ffe380",
+          "#ffefb8",
+          "#fff9e5"
+        ]
+      },
+      "doubt-mark": {
+        "role": "tertiary",
+        "displayName": "Doubt Amber",
         "canonical": "#d98e00",
         "tonalRamp": [
-          "#3d2d0f",
-          "#8a5a00",
-          "#c78200",
-          "#ffa905",
+          "#472f00",
+          "#805300",
+          "#bd7b00",
+          "#ffa700",
           "#ffbe42",
           "#ffd380",
-          "#ffe5b2",
-          "#faf5eb"
+          "#ffe6b8",
+          "#fff6e5"
         ]
       },
-      "brick": {
+      "red": {
         "role": "tertiary",
-        "displayName": "Brick",
-        "canonical": "#a3402a",
+        "displayName": "Red",
+        "canonical": "#b3261e",
         "tonalRamp": [
-          "#341e19",
-          "#6d2b1c",
-          "#9e3e29",
-          "#cc5338",
-          "#d87d69",
-          "#e5a79a",
-          "#efcac2",
-          "#f7efee"
+          "#3d0d0a",
+          "#6d1712",
+          "#a2221b",
+          "#da2e25",
+          "#e4655d",
+          "#ed9792",
+          "#f5c5c2",
+          "#fbeae9"
         ]
       },
-      "limestone": {
+      "paper": {
         "role": "neutral",
-        "displayName": "Limestone",
-        "canonical": "#ece8df",
+        "displayName": "Paper",
+        "canonical": "#f4f6fb",
         "tonalRamp": [
-          "#2c2820",
-          "#564c33",
-          "#7d6d4a",
-          "#a28e62",
-          "#b9aa89",
-          "#d0c5af",
-          "#e3dccf",
-          "#f4f3f0"
+          "#131d34",
+          "#22335d",
+          "#324b8a",
+          "#4466bb",
+          "#758ecd",
+          "#a2b2dd",
+          "#cbd4ec",
+          "#ecf0f8"
         ]
       },
-      "stone-block": {
+      "desk-night": {
         "role": "neutral",
-        "displayName": "Stone Block",
-        "canonical": "#e0dbcd",
+        "displayName": "Night Desk",
+        "canonical": "#0e1220",
         "tonalRamp": [
-          "#2c2921",
-          "#554c35",
-          "#7b6e4c",
-          "#9f9065",
-          "#b7ab8b",
-          "#cec6b0",
-          "#e2ddd0",
-          "#f4f3f0"
+          "#161c32",
+          "#273259",
+          "#394a83",
+          "#4e64b1",
+          "#7c8cc6",
+          "#a6b1d8",
+          "#cdd4e9",
+          "#edeff7"
         ]
       },
-      "basalt": {
+      "ink": {
         "role": "neutral",
-        "displayName": "Basalt",
-        "canonical": "#0f1411",
+        "displayName": "Ink",
+        "canonical": "#141a30",
         "tonalRamp": [
-          "#232a26",
-          "#3b4f43",
-          "#557261",
-          "#70947e",
-          "#93ae9e",
-          "#b6c8bd",
-          "#d3ded8",
-          "#f1f3f2"
+          "#151b32",
+          "#26315a",
+          "#384885",
+          "#4b62b4",
+          "#7a8ac8",
+          "#a5b0d9",
+          "#cdd3ea",
+          "#edeff8"
         ]
       },
-      "ink-green": {
+      "rule-faint": {
         "role": "neutral",
-        "displayName": "Ink Green",
-        "canonical": "#1d2520",
+        "displayName": "Faint Rule",
+        "canonical": "#c9cfe2",
         "tonalRamp": [
-          "#232926",
-          "#3d4d43",
-          "#577060",
-          "#73917e",
-          "#95ac9e",
-          "#b8c7bd",
-          "#d4ddd8",
-          "#f1f3f2"
+          "#191e2e",
+          "#2d3653",
+          "#42507b",
+          "#596ca6",
+          "#8492bd",
+          "#acb5d2",
+          "#d1d6e6",
+          "#eef0f6"
         ]
       },
-      "granite-frame": {
+      "ink-azul-dark": {
         "role": "neutral",
-        "displayName": "Granite Frame",
-        "canonical": "#4a4c48",
+        "displayName": "Board Blue",
+        "canonical": "#7d8dc0",
         "tonalRamp": [
-          "#262726",
-          "#454743",
-          "#636661",
-          "#82857f",
-          "#a1a39e",
-          "#bfc1be",
-          "#d9dad8",
-          "#f2f2f2"
-        ]
-      },
-      "enamel-night": {
-        "role": "primary",
-        "displayName": "Night Enamel",
-        "canonical": "#266a52",
-        "tonalRamp": [
-          "#1b3129",
-          "#24654e",
-          "#349271",
-          "#47bd93",
-          "#74cdae",
-          "#a1ddc8",
-          "#c7ebde",
-          "#eff6f3"
+          "#171d30",
+          "#2a3456",
+          "#3e4d7f",
+          "#5368ac",
+          "#8090c1",
+          "#a9b4d5",
+          "#cfd5e8",
+          "#eef0f7"
         ]
       }
     },
     "typographyMeta": {
       "masthead": {
         "displayName": "Masthead",
-        "purpose": "Screen titles in the green shell."
+        "purpose": "Screen titles."
       },
       "numeral": {
         "displayName": "Numeral",
-        "purpose": "Big diagram number on a plate."
+        "purpose": "The number of a diagram."
       },
-      "plate-label": {
-        "displayName": "Plate Label",
-        "purpose": "Capital text on a small plate."
+      "tool": {
+        "displayName": "Tool label",
+        "purpose": "Names under the icons of the action row."
       },
-      "plate-caption": {
-        "displayName": "Plate Caption",
-        "purpose": "Caption above a plate numeral."
+      "eyebrow": {
+        "displayName": "Eyebrow",
+        "purpose": "Field names such as CAPTURA 1, in capitals."
       },
       "body": {
         "displayName": "Body",
@@ -189,29 +189,24 @@
       {
         "name": "none",
         "value": "none",
-        "purpose": "No shadows anywhere; elevation is 0. Depth is tonal and by 1 dp rules."
-      },
-      {
-        "name": "lamp-halo",
-        "value": "0 0 blur(cell*0.09) amber (#ffb93d)",
-        "purpose": "Night theme only: faint halo of a doubtful square on the board."
+        "purpose": "No shadows; depth is paper, rules and tone."
       }
     ],
     "motion": [
       {
         "name": "fast",
         "value": "150ms",
-        "purpose": "Leído/Original cross-fade."
+        "purpose": "Original / read cross-fade."
       },
       {
         "name": "medium",
         "value": "200ms",
-        "purpose": "Stone re-lay on the board."
+        "purpose": "Ink or style change on the board."
       },
       {
         "name": "slow",
         "value": "250ms",
-        "purpose": "Longest state change."
+        "purpose": "Longest state change (scroll to a diagram)."
       },
       {
         "name": "ease-standard",
@@ -220,6 +215,10 @@
       }
     ],
     "breakpoints": [
+      {
+        "name": "flush",
+        "value": "480px"
+      },
       {
         "name": "medium",
         "value": "600px"
@@ -236,138 +235,96 @@
   },
   "components": [
     {
-      "name": "Numeral Plate",
-      "kind": "custom",
-      "refersTo": "plate-numeral",
-      "description": "Enamel number of a diagram.",
-      "html": "<div class=\"ds-numeral\"><span class=\"ds-cap\">DIAGRAMA</span><span class=\"ds-num\">1</span></div>",
-      "css": ".ds-numeral{position:relative;display:inline-flex;align-items:center;justify-content:center;background:#1f5c46;color:#f7f5ee;border-radius:6px;box-shadow:none;flex-direction:column;min-width:62px;min-height:48px;padding:5px 10px;background-image:linear-gradient(#f7f5ee1a 0,#f7f5ee00 45%)}.ds-numeral::after{content:'';position:absolute;inset:3px;border:1.5px solid #f7f5ee;border-radius:3px;pointer-events:none;}.ds-cap{font-family:'Barlow Condensed',sans-serif;font-size:10px;font-weight:600;letter-spacing:1.3px;line-height:1}.ds-num{font-family:'Barlow Condensed',sans-serif;font-size:30px;font-weight:700;line-height:.95;font-variant-numeric:tabular-nums}"
+      "name": "Diagram Sheet",
+      "kind": "card",
+      "refersTo": "diagram-sheet",
+      "description": "One ruled sheet per diagram.",
+      "html": "<div class=\"ds-sheet\"><div class=\"ds-head\"><b>1</b><span>2 casillas dudosas &middot; Revisar</span></div></div>",
+      "css": ".ds-sheet{background:#fff;border:1px solid #c9cfe2;border-radius:8px;overflow:hidden;font:600 14.5px/1.25 'Schibsted Grotesk',sans-serif;color:#141a30}.ds-head{display:flex;align-items:stretch;border-bottom:1px solid #c9cfe2;min-height:48px}.ds-head b{font:700 26px/1 Literata,serif;color:#2440b3;width:52px;display:flex;align-items:center;justify-content:center;border-right:1px solid #c9cfe2}.ds-head span{flex:1;display:flex;align-items:center;padding:0 12px;background:#ffe27a;color:#2b2000}"
     },
     {
-      "name": "Label Plate",
-      "kind": "custom",
-      "refersTo": "plate",
-      "description": "Capture header.",
-      "html": "<div class=\"ds-plate\">CAPTURA 1</div>",
-      "css": ".ds-plate{position:relative;display:inline-flex;align-items:center;justify-content:center;background:#1f5c46;color:#f7f5ee;border-radius:6px;box-shadow:none;font-family:'Barlow Condensed',sans-serif;min-height:30px;padding:6px 12px;font-size:16px;font-weight:700;letter-spacing:1px}.ds-plate::after{content:'';position:absolute;inset:3px;border:1.5px solid #f7f5ee;border-radius:3px;pointer-events:none;}"
+      "name": "Tool Cell",
+      "kind": "button",
+      "refersTo": "tool-cell",
+      "description": "An action of a diagram: icon over its name, in a ruled row.",
+      "html": "<div class=\"ds-tools\"><button>Original</button><button>Voltear</button><button class=\"ds-main\">Lichess</button></div>",
+      "css": ".ds-tools{display:flex;border-top:1px solid #c9cfe2}.ds-tools button{flex:1;min-height:56px;background:transparent;border:0;border-left:1px solid #c9cfe2;font:600 13px/1.1 'Sofia Sans Condensed',sans-serif;color:#141a30;cursor:pointer}.ds-tools button:first-child{border-left:0}.ds-tools .ds-main{background:#2440b3;color:#fff}.ds-tools button:focus-visible{outline:2px solid #141a30;outline-offset:-2px}"
     },
     {
-      "name": "Primary Button",
+      "name": "Filled Button",
       "kind": "button",
       "refersTo": "button-primary",
-      "description": "The one primary action of a screen, a plate.",
-      "html": "<button class=\"ds-btn-primary\">Leer este tablero</button>",
-      "css": ".ds-btn-primary{position:relative;font:600 15px/1.3 Barlow,sans-serif;letter-spacing:.1px;background:#1f5c46;color:#f7f5ee;border:0;border-radius:6px;min-height:48px;min-width:64px;padding:0 24px;cursor:pointer}.ds-btn-primary::after{content:'';position:absolute;inset:3px;border:1.5px solid #f7f5ee;border-radius:3px;pointer-events:none}.ds-btn-primary:hover{background:#2a6a53}.ds-btn-primary:focus-visible{outline:2px solid #1d2520;outline-offset:2px}.ds-btn-primary:active{background:#256350}"
+      "description": "The one primary action of a screen.",
+      "html": "<button class=\"ds-btn\">Leer este tablero</button>",
+      "css": ".ds-btn{font:600 14.5px/1.25 'Schibsted Grotesk',sans-serif;background:#2440b3;color:#fff;border:0;border-radius:4px;min-height:48px;min-width:64px;padding:0 14px;cursor:pointer}.ds-btn:focus-visible{outline:2px solid #141a30;outline-offset:2px}"
     },
     {
-      "name": "Tonal Button",
+      "name": "Outlined Button",
       "kind": "button",
-      "refersTo": "button-tonal",
-      "description": "Secondary actions such as Analizar en Lichess.",
-      "html": "<button class=\"ds-btn-tonal\">Analizar en Lichess</button>",
-      "css": ".ds-btn-tonal{font:600 15px/1.3 Barlow,sans-serif;background:#bbd4c4;color:#0e3224;border:0;border-radius:6px;min-height:48px;padding:0 20px;cursor:pointer}.ds-btn-tonal:hover{background:#b0cbba}.ds-btn-tonal:focus-visible{outline:2px solid #1d2520;outline-offset:2px}"
-    },
-    {
-      "name": "Text Button",
-      "kind": "button",
-      "refersTo": "button-text",
-      "description": "Quiet actions such as Restablecer.",
-      "html": "<button class=\"ds-btn-text\">Restablecer</button>",
-      "css": ".ds-btn-text{font:600 15px/1.3 Barlow,sans-serif;background:transparent;color:#1f5c46;border:0;border-radius:6px;min-height:48px;padding:0 16px;cursor:pointer}.ds-btn-text:hover{background:#1f5c4614}.ds-btn-text:focus-visible{outline:2px solid #1d2520}"
+      "refersTo": "button-outlined",
+      "description": "Save the whole session.",
+      "html": "<button class=\"ds-out\">Guardar .pgn</button>",
+      "css": ".ds-out{font:600 14.5px/1.25 'Schibsted Grotesk',sans-serif;background:transparent;color:#2440b3;border:1.5px solid #6c7595;border-radius:4px;min-height:48px;padding:0 14px;cursor:pointer}.ds-out:focus-visible{outline:2px solid #141a30;outline-offset:2px}"
     },
     {
       "name": "Segmented Control",
       "kind": "chip",
       "refersTo": "segmented-selected",
-      "description": "Leído | Original; selected = mint fill, bold, check.",
-      "html": "<div class=\"ds-seg\"><button class=\"ds-on\">&#10003; Leído</button><button>Original</button></div>",
-      "css": ".ds-seg{display:inline-flex;border:1px solid #697768;border-radius:6px;overflow:hidden}.ds-seg button{font:500 15px/1.3 Barlow,sans-serif;color:#1d2520;background:transparent;border:0;min-height:48px;padding:0 24px;cursor:pointer}.ds-seg button+button{border-left:1px solid #697768}.ds-seg .ds-on{background:#bbd4c4;color:#0e3224;font-weight:700}.ds-seg button:hover{background:#1d252014}.ds-seg button:focus-visible{outline:2px solid #1d2520;outline-offset:-2px}"
+      "description": "Who moves; selected = wash and bold.",
+      "html": "<div class=\"ds-seg\"><button>&#9633; Mueven blancas</button><button class=\"ds-on\">&#9632; Mueven negras</button></div>",
+      "css": ".ds-seg{display:flex;border:1.5px solid #6c7595;border-radius:4px;overflow:hidden}.ds-seg button{flex:1;min-height:48px;font:500 14.5px/1.25 'Schibsted Grotesk',sans-serif;background:transparent;color:#141a30;border:0;cursor:pointer}.ds-seg button+button{border-left:1.5px solid #6c7595}.ds-seg .ds-on{background:#cfd9fb;color:#0f1f66;font-weight:700}"
     },
     {
-      "name": "Warning Band",
+      "name": "Field Name",
       "kind": "custom",
-      "refersTo": "warning-band",
-      "description": "Doubtful-squares status line.",
-      "html": "<div class=\"ds-warn\">2 casillas dudosas</div>",
-      "css": ".ds-warn{font:400 15px/1.4 Barlow,sans-serif;background:#f6e2b8;color:#4a2e00;border-radius:6px;padding:8px 12px;display:inline-block}"
-    },
-    {
-      "name": "Diagram Block",
-      "kind": "card",
-      "refersTo": "diagram-block",
-      "description": "Stone container of one diagram.",
-      "html": "<div class=\"ds-block\"><b>Diagrama 1</b><p class=\"ds-fen\">4N3/3N4/8/k1R4K/7p/6PQ/2N1p3/1n6 b - -</p></div>",
-      "css": ".ds-block{background:#e0dbcd;color:#1d2520;border-radius:10px;padding:16px;font:400 15px/1.4 Barlow,sans-serif}.ds-fen{font:400 13px/1.5 'JetBrains Mono',monospace;color:#47524a;margin:8px 0 0}"
+      "refersTo": "number-cell",
+      "description": "A form field name in tracked capitals.",
+      "html": "<span class=\"ds-eyebrow\">Captura 1</span>",
+      "css": ".ds-eyebrow{font:700 12.5px/1.2 'Sofia Sans Condensed',sans-serif;letter-spacing:1.1px;text-transform:uppercase;color:#4a5373}"
     }
   ],
   "narrative": {
-    "northStar": "The Plaza Stone Table",
-    "overview": "**Creative North Star: \"The Plaza Stone Table\"**\n\nEach chess diagram in the session is a stone table in a Spanish or Latin-American plaza: a board of speckled stone set in a polished granite frame, lying on limestone ground under a park-bench green shell. Identification is by enamel street-name plates (the diagram number, the capture header, the one primary action), never by decoration. By night the same plaza goes to basalt and the amber of a street lamp is the only warm light. The app is an Operate tool: the reader compares, fixes one doubtful square and sends the position away; the world supplies materials and a signature, not scenery.\n\nThe board is the constant of the system. It is the same stone in light and dark, the same frame, the same pieces; only the amber of doubt glows in the night theme. Everything around it is standard Material 3 (adaptive; Android first, Windows too) re-dressed in the plate language: 6 dp corners, 1 dp outlines, no capsules, no shadows. Depth is tonal and by rule, never by blur.\n\nThe system refuses the chess-site arrangement of a grey shell around a flat green board, and stock Material shapes (stadium buttons, 20 dp outlines). Spanish UI copy; plates are written in capitals.",
+    "northStar": "Planilla, the chess scoresheet",
+    "overview": "**Creative North Star: \"Planilla\"**\n\nEach diagram is a ruled scoresheet: number and status, the board as a book prints it, who moves, and a row of named actions. Cool paper, ballpoint blue, a highlighter for what has to be checked.",
     "keyCharacteristics": [
-      "Limestone ground, park-bench green shell, basalt at night; stone boards in a granite frame.",
-      "Four things are enamel plates and nothing else: the diagram number, the capture header, the FAB and the one primary button of a screen.",
-      "Amber means \"look again\" (doubtful) and only that; brick means error and only that.",
-      "Flat and tonal: no shadows anywhere; 1 dp rules and tonal containers carry separation.",
-      "Barlow for UI, Barlow Condensed for plates, numerals and the masthead, JetBrains Mono only for FEN and PGN."
+      "Cool paper by day, a navy desk by night; one ballpoint blue.",
+      "Ruled sheets, 4 dp controls and 8 dp containers, no shadows or capsules.",
+      "The board is the same in both themes; five inks and three print styles.",
+      "Compact: a diagram and its actions fit on a 412 x 915 phone."
     ],
     "rules": [
       {
         "name": "The Reserved Signal Rule",
-        "body": "Amber is only \"doubtful\"; brick is only \"error\". Neither is ever decoration, a button fill or a brand accent.",
+        "body": "Highlighter and amber mean \"doubtful\"; red means \"error\". Neither is decoration.",
         "section": "colors"
       },
       {
         "name": "The Constant Board Rule",
-        "body": "The board and its pieces do not change with theme brightness. Do not tint, dim or invert them; adjust the shell around them.",
+        "body": "The board does not change with theme brightness.",
         "section": "colors"
-      },
-      {
-        "name": "The Stone Speckle Rule",
-        "body": "Texture on stone is 16-34 % chips and is almost invisible on purpose: legible first, texture after.",
-        "section": "colors"
-      },
-      {
-        "name": "The Plate Voice Rule",
-        "body": "Barlow Condensed is for plates, numerals and the masthead only. Running UI text is Barlow.",
-        "section": "typography"
-      },
-      {
-        "name": "The Mono Is Data Rule",
-        "body": "JetBrains Mono appears only where the text is a position or a game record.",
-        "section": "typography"
       },
       {
         "name": "The Tabular Rule",
-        "body": "Numerals and counters use tabular figures.",
+        "body": "Numerals and counters use tabular figures; running labels do not.",
         "section": "typography"
       },
       {
-        "name": "The No Shadow Rule",
-        "body": "Separation comes from tone and rule, never from a blurred shadow.",
-        "section": "elevation"
-      },
-      {
-        "name": "The Lamp Only Rule",
-        "body": "A glow exists solely as the lit lamp of a doubtful square at night.",
-        "section": "elevation"
+        "name": "The Named Action Rule",
+        "body": "No overflow menu; an icon carries its name unless its meaning is universal.",
+        "section": "components"
       }
     ],
     "dos": [
-      "**Do** let the board stay the same stone in light and dark; change the stone only through \"Piedra\", and re-lay it live in 200 ms.",
-      "**Do** keep enamel to four things: diagram number, capture header, FAB, the one primary button.",
-      "**Do** use 6 dp for controls, 10 dp for containers, 1 dp outlines, 48 dp targets.",
-      "**Do** read all color from the theme (`ColorScheme`, `AppTheme`); the only files with colour literals are tokens and theme.",
-      "**Do** mark doubt with amber ring plus corner triangle plus words (\"dudosa\"), so it never relies on color.",
-      "**Do** keep motion to state changes of 150-250 ms and drop it when the system asks to remove animations."
+      "**Do** keep the board the same ink in light and dark; change it only through \"Tinta\" and \"Estilo\".",
+      "**Do** mark doubt with rule, corner triangle and words.",
+      "**Do** read colour from the theme; literals live only in tokens.dart and theme.dart.",
+      "**Do** count the height of every new row against the phone screen."
     ],
     "donts": [
-      "**Don't** put a grey shell around a flat green board, or use stadium buttons or 20 dp outlines.",
-      "**Don't** use shadows, blur or glow for elevation.",
-      "**Don't** give a card, row or chip the inner rule of a plate: if everything is a plate, nothing is.",
-      "**Don't** use amber for anything but doubt, or brick for anything but error.",
-      "**Don't** set UI text in Condensed or in JetBrains Mono.",
-      "**Don't** use Material `Icons.*` or glyph icons; use `AppIcon(AppIcons.*)`.",
-      "**Don't** add decorative motion beyond the stone re-lay and the Leído/Original cross-fade."
+      "**Don't** use shadows, gradients or capsules.",
+      "**Don't** use the highlighter or red for anything but doubt and error.",
+      "**Don't** hide actions in an overflow menu.",
+      "**Don't** use Material icons or glyph icons."
     ]
   }
 }
