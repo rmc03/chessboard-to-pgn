@@ -16,6 +16,7 @@ los botones usan siempre `AppIcon`, nunca `HugeIcon` directo). Diccionario (una 
 | Ajustes | `strokeRoundedSettings02` |
 | Añadir captura / elegir captura | `strokeRoundedImageAdd02` |
 | Recortar a mano / ajustar recorte / recortar otro tablero | `strokeRoundedCrop` |
+| Jugadas y texto del diagrama | `strokeRoundedPencilEdit02` |
 | Quitar (diagrama, captura) | `strokeRoundedDelete02` |
 | Quitar todas las capturas | `strokeRoundedDelete04` |
 | Compartir | `strokeRoundedShare08` |

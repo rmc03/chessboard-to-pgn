@@ -5,11 +5,20 @@ cheap to render. Robustness to unseen piece designs comes from variety (several 
 families + an SVG set), stroke/size/slant jitter, hatched/stippled/flat/coloured squares,
 page margins with coordinates and captions, down-scaling blur, noise and JPEG artefacts.
 
-Piece "families" (cburnett / dejavu / freefont / unifont) exist so experiments can hold a
-whole family out and measure how the model copes with a design it never saw.
+Piece "families" (cburnett / svg / book / dejavu / freefont / unifont) exist so experiments can
+hold a whole family out and measure how the model copes with a design it never saw.
+
+Optional sources, skipped when missing:
+* "svg": the piece sets bundled with the app (app/assets/pieces) plus any folders of CHESSDIAG_PIECES
+  (a directory with one sub-folder per set, files wK.svg or wk.svg; e.g. the pychess package);
+* "book": the chess diagram fonts of TeX Live (skaknew: SkakNew-Diagram and AlphaDia, package
+  texlive-games), which draw squares and hatching like printed books; CHESSDIAG_FONTS overrides
+  the directory.
 """
 from __future__ import annotations
 
+import io
+import os
 import random
 from concurrent.futures import ProcessPoolExecutor
 from dataclasses import dataclass
@@ -43,12 +52,24 @@ _WHITE_CP = {"K": 0x2654, "Q": 0x2655, "R": 0x2656, "B": 0x2657, "N": 0x2658, "P
 _SYMS = "PNBRQKpnbrqk"
 _TEXT_FONT = _DEJAVU + "DejaVuSans.ttf"
 
+_APP_PIECES = Path(__file__).resolve().parents[2] / "app" / "assets" / "pieces"
+# Sets taken from CHESSDIAG_PIECES (print-like designs; exotic ones and sets that do not render right are left out).
+EXTRA_SETS = ("alpha", "leipzig", "maestro", "regular", "chess7", "companion", "cardinal", "california",
+              "magnetic", "maya", "kosal", "icpieces", "kilfiger", "freestaunton", "tatiana", "staunty", "gioco")
+_BOOK_FONTS = "/usr/share/texlive/texmf-dist/fonts/opentype/public/skaknew"
+# glyphs of the diagram fonts: (light square, dark square) for each piece, "." = empty
+_BOOK_GLYPHS = {".": "0Z", "K": "KJ", "Q": "QL", "R": "RS", "B": "BA", "N": "NM", "P": "PO",
+                "k": "kj", "q": "ql", "r": "rs", "b": "ba", "n": "nm", "p": "po"}
+# how often each family is drawn when it is available (printed books are the main use of the app)
+FAMILY_WEIGHTS = {"cburnett": 1.0, "svg": 4.0, "book": 2.0, "dejavu": 1.0, "freefont": 1.0, "unifont": 0.7}
+
 
 @dataclass
 class SpriteSet:
     name: str
     family: str
     sprites: dict[str, np.ndarray]  # symbol -> RGBA uint8 (SPRITE, SPRITE, 4)
+    tiles: dict[tuple[str, int], np.ndarray] | None = None  # diagram fonts: (symbol, square parity) -> gray square
 
 
 def _svg_sprite(sym: str) -> np.ndarray:
@@ -60,6 +81,62 @@ def _svg_sprite(sym: str) -> np.ndarray:
     out = np.zeros((SPRITE, SPRITE, 4), np.uint8)
     out[: arr.shape[0], : arr.shape[1]] = arr[:SPRITE, :SPRITE]
     return out
+
+
+def _svg_file_sprite(path: Path) -> np.ndarray:
+    """A piece SVG on the common canvas. cairosvg: PyMuPDF paints several of these sets with the wrong colours."""
+    import cairosvg
+
+    size = int(SPRITE * 0.96)
+    png = cairosvg.svg2png(url=str(path), output_width=size, output_height=size)
+    arr = np.array(Image.open(io.BytesIO(png)).convert("RGBA"))
+    out = np.zeros((SPRITE, SPRITE, 4), np.uint8)
+    off = (SPRITE - size) // 2
+    out[SPRITE - size:, off:off + size] = arr  # feet on the bottom edge, as the other sprites
+    return out
+
+
+def _svg_sets() -> list[SpriteSet]:
+    try:
+        import cairosvg  # noqa: F401
+    except (ImportError, OSError):  # OSError: the cairo library itself is missing
+        return []
+    folders = [f for f in sorted(_APP_PIECES.glob("*")) if f.is_dir() and f.name != "cburnett"]
+    extra = os.environ.get("CHESSDIAG_PIECES")
+    if extra:
+        folders += [Path(extra) / n for n in EXTRA_SETS if (Path(extra) / n).is_dir()]
+    sets = []
+    for folder in folders:
+        sprites = {}
+        for sym in _SYMS:
+            color, piece = "w" if sym.isupper() else "b", sym.upper()
+            path = next((p for p in (folder / f"{color}{piece}.svg", folder / f"{color}{piece.lower()}.svg")
+                         if p.exists()), None)
+            if path:
+                sprites[sym] = _svg_file_sprite(path)
+        if len(sprites) == len(_SYMS):
+            sets.append(SpriteSet(folder.name, "svg", sprites))
+    return sets
+
+
+def _book_sets(cell: int = 96) -> list[SpriteSet]:
+    """Whole squares typeset with a diagram font: the hatching, and the white halo it leaves around a piece
+    on a dark square, are the font's own."""
+    folder = Path(os.environ.get("CHESSDIAG_FONTS", _BOOK_FONTS))
+    sets = []
+    for name, file in (("skaknew", "SkakNew-Diagram.otf"), ("alphadia", "AlphaDia.otf")):
+        if not (folder / file).exists():
+            continue
+        font = ImageFont.truetype(str(folder / file), cell)
+        left, top, right, bottom = font.getbbox("z", anchor="ls")  # "z" fills the whole square
+        tiles = {}
+        for sym, pair in _BOOK_GLYPHS.items():
+            for parity, ch in enumerate(pair):
+                img = Image.new("L", (right - left, bottom - top), 255)
+                ImageDraw.Draw(img).text((-left, -top), ch, font=font, fill=0, anchor="ls")
+                tiles[sym, parity] = np.array(img.resize((cell, cell), Image.LANCZOS))
+        sets.append(SpriteSet(name, "book", {}, tiles))
+    return sets
 
 
 def _font_sprites(path: str, mode: str) -> dict[str, np.ndarray]:
@@ -103,7 +180,7 @@ def build_sprite_sets() -> list[SpriteSet]:
         if Path(path).exists():
             for mode in ("outline", "stroke", "engraved"):
                 sets.append(SpriteSet(f"{name}:{mode}", family, _font_sprites(path, mode)))
-    return sets
+    return sets + _svg_sets() + _book_sets()
 
 
 # ----------------------------------------------------------------------------- positions
@@ -142,7 +219,7 @@ def _pattern_tile(c: int, rng: random.Random, base: float, ink: float, kind: str
     elif kind == "dots":
         mask = ((np.sin(2 * np.pi * xx / p) * np.sin(2 * np.pi * yy / p)) > 0.2).astype(np.float32)
     elif kind == "hatch":
-        mask = (((xx + yy) % p) < thick * p).astype(np.float32)
+        mask = (((xx + (yy if rng.random() < 0.8 else -yy)) % p) < thick * p).astype(np.float32)
     elif kind == "cross":
         mask = ((xx % p < thick * p) | (yy % p < thick * p)).astype(np.float32)
     elif kind == "mesh":  # one-pixel checker at final resolution, like old print screens
@@ -166,16 +243,8 @@ def _prep_sprite(sprite: np.ndarray, c: int, rng: random.Random, bold: int, ax: 
     return sp
 
 
-def render_board(grid, sets: list[SpriteSet], rng: random.Random, set_idx: int | None = None):
-    """Draw one diagram. Returns (RGB uint8 image, ground-truth board box, SpriteSet used)."""
-    if set_idx is None:  # family first, then a set inside it, so no family dominates by count
-        family = rng.choice(sorted({s.family for s in sets}))
-        sset = rng.choice([s for s in sets if s.family == family])
-    else:
-        sset = sets[set_idx]
-    cell = int(np.exp(rng.uniform(np.log(11), np.log(64))))
-    c = cell * SS
-
+def _drawn_board(grid, sset: SpriteSet, c: int, rng: random.Random) -> np.ndarray:
+    """(8c, 8c, 3) float board: patterned or coloured squares with sprite pieces on top."""
     # colours / square patterns
     if rng.random() < 0.55:  # black & white print
         paper = rng.uniform(240, 255)
@@ -221,6 +290,41 @@ def render_board(grid, sets: list[SpriteSet], rng: random.Random, set_idx: int |
         a = sp[..., 3:4] / 255.0
         rgb = sp[..., :3] * (1 - ink_tone) + 255 * ink_tone * (sp[..., :3] < 128)
         board[y:y + h, x:x + w] = board[y:y + h, x:x + w] * (1 - a) + rgb * a
+    return board
+
+
+def _book_board(grid, sset: SpriteSet, c: int, rng: random.Random) -> np.ndarray:
+    """(8c, 8c, 3) float board assembled from the squares of a diagram font (black ink, maybe greyed)."""
+    size = next(iter(sset.tiles.values())).shape[0]
+    board = np.empty((8 * size, 8 * size), np.uint8)
+    for i, k in enumerate(grid):
+        r, f = divmod(i, 8)
+        board[r * size:(r + 1) * size, f * size:(f + 1) * size] = sset.tiles[CLASSES[k] or ".", (r + f) % 2]
+    out = cv2.resize(board, (8 * c, 8 * c), interpolation=cv2.INTER_AREA).astype(np.float32)
+    weight = rng.choice([0, 0, 1, 2])  # heavier or lighter print
+    if weight == 1:
+        out = cv2.erode(out, np.ones((2, 2), np.uint8))
+    elif weight == 2:
+        out = cv2.dilate(out, np.ones((2, 2), np.uint8))
+    tone = rng.uniform(0.0, 0.35) if rng.random() < 0.3 else 0.0  # greyer print
+    paper = rng.uniform(238, 255)
+    out = (out + (255 - out) * tone) * (paper / 255.0)
+    return np.repeat(out[..., None], 3, 2)
+
+
+def render_board(grid, sets: list[SpriteSet], rng: random.Random, set_idx: int | None = None):
+    """Draw one diagram. Returns (RGB uint8 image, ground-truth board box, SpriteSet used)."""
+    if set_idx is None:  # family first, then a set inside it, so no family dominates by count
+        families = sorted({s.family for s in sets})
+        family = rng.choices(families, [FAMILY_WEIGHTS.get(f, 1.0) for f in families])[0]
+        sset = rng.choice([s for s in sets if s.family == family])
+    else:
+        sset = sets[set_idx]
+    cell = int(np.exp(rng.uniform(np.log(11), np.log(64))))
+    c = cell * SS
+
+    board = _book_board(grid, sset, c, rng) if sset.tiles else _drawn_board(grid, sset, c, rng)
+    side = 8 * c
 
     # frame
     frame = max(1, int(round(cell * rng.uniform(0, 0.07)))) * SS if rng.random() < 0.8 else 0
@@ -278,7 +382,7 @@ def jitter_box(box, rng: random.Random, amount: float = 0.10):
 
 # ----------------------------------------------------------------------------- datasets
 def _worker(args):
-    seed, n_boards, allow_families, book = args  # book: (BookPool, fraction of boards) or None
+    seed, n_boards, allow_families, book = args  # book: ([BookPool, ...], fraction of boards) or None
     rng = random.Random(seed)
     sets = [s for s in build_sprite_sets() if allow_families is None or s.family in allow_families]
     xs, ys = [], []
@@ -287,7 +391,7 @@ def _worker(args):
         if book and rng.random() < book[1]:
             from .book import render_book_board
 
-            img, box = render_book_board(grid, book[0], rng)
+            img, box = render_book_board(grid, rng.choice(book[0]), rng)
         else:
             img, box, _ = render_board(grid, sets, rng)
         cells = cut_squares(img, jitter_box(box, rng), SQUARE)
@@ -299,7 +403,7 @@ def _worker(args):
 def make_dataset(n_boards: int, seed: int, families: set[str] | None = None, workers: int = 4, book=None):
     """(X uint8 (n*64, 32, 32), y int8 (n*64,)) rendered from `families` (None = all).
 
-    book = (BookPool, fraction): that fraction of the boards is assembled from real cells of a book.
+    book = ([BookPool, ...], fraction): that fraction of the boards is assembled from real cells of one book.
     """
     chunks = max(workers * 4, 1)
     per = max(1, n_boards // chunks)

@@ -105,6 +105,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "1.1.6"
+  dartchess:
+    dependency: "direct main"
+    description:
+      name: dartchess
+      sha256: "924a178d9ce6f48ad00a2132247c5cec2a7f379bfac10224dad444b2e203af01"
+      url: "https://pub.dev"
+    source: hosted
+    version: "0.15.1"
   dbus:
     dependency: transitive
     description:

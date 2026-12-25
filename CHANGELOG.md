@@ -2,6 +2,16 @@
 
 El flujo de release copia en las notas de cada versión la sección `## <versión>` de este archivo.
 
+## 0.4.0
+
+Comprobado con pruebas automáticas y capturas de pantalla generadas; no se ha probado en un dispositivo físico.
+
+- **Jugadas y texto por diagrama**: nombre del capítulo, texto del libro y la solución tal como está impresa (R D T A C,
+  inglés o figuritas), con variantes y comentarios. Cada jugada se comprueba contra el tablero y el `.pgn` sale en inglés,
+  listo para importar en un Estudio de Lichess.
+- **Casillas tapadas**: en diagramas en blanco y negro, lo que queda bajo un botón o un contador de color se marca como
+  dudoso en lugar de leerse como si nada.
+
 ## 0.3.0
 
 Todo está comprobado con pruebas automáticas y capturas de pantalla generadas; no se ha probado en un dispositivo físico.

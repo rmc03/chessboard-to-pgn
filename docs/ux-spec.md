@@ -137,10 +137,14 @@ De arriba abajo:
    posición fuerza el turno (un rey en jaque), se fija y se explica en una línea.
 4. **Enroques:** `FilterChip` solo para los enroques que la colocación permite (Blancas O-O, Blancas O-O-O, Negras
    O-O, Negras O-O-O), activos por defecto. Si ninguno es posible, la fila no aparece.
-5. **Acciones:** **Analizar en Lichess** (tonal, la principal del bloque), **Copiar FEN** (texto). En ⋮: Copiar PGN,
+5. **Jugadas y texto** (0.4.0): botón de texto «Añadir jugadas y texto»; cuando hay algo, una fila con el nombre (o el
+   texto) y «6 jugadas, todas legales.» o la primera jugada que no lo es (cuenta como aviso al exportar). Abre una hoja
+   inferior con **Nombre del capítulo**, **Texto del libro** y **Jugadas**; se guarda al escribir y las jugadas se
+   comprueban contra el tablero en cada cambio.
+6. **Acciones:** **Analizar en Lichess** (tonal, la principal del bloque), **Copiar FEN** (texto). En ⋮: Copiar PGN,
    Compartir este diagrama (Android), Ver desde las negras (gira 180° la lectura), Ajustar recorte, Eliminar
    (con «Deshacer» en la snackbar).
-6. **FEN** en una línea monoespaciada, seleccionable, con elipsis; tocarla la copia.
+7. **FEN** en una línea monoespaciada, seleccionable, con elipsis; tocarla la copia.
 
 Editar una casilla: tocarla abre una **hoja inferior** (no un diálogo) con título «Casilla e4», la opción «Vacía» y
 dos filas de seis piezas (blancas / negras) con objetivos de 48 dp y la actual resaltada. Un toque aplica y cierra.

@@ -8,7 +8,7 @@ import numpy as np
 
 from .fen import decode, grid_to_placement
 from .locate import Box, find_board
-from .squares import cut_squares
+from .squares import covered_squares, cut_squares
 
 
 @dataclass
@@ -22,7 +22,9 @@ class Recognition:
 
 def recognize(img: np.ndarray, predictor: Callable[[np.ndarray], np.ndarray], box: Box | None = None) -> Recognition:
     box = box or find_board(img)
-    probs = predictor(cut_squares(img, box))
+    probs = np.array(predictor(cut_squares(img, box)))
+    # a covered square says nothing: no opinion (read as empty, doubtful; a missing king may be put there)
+    probs[covered_squares(img, box)] = 1 / probs.shape[1]
     grid, conf = decode(probs)
     return Recognition(box, grid, grid_to_placement(grid), conf, [int(k) for k in probs.argmax(1)])
 

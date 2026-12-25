@@ -8,6 +8,7 @@ import 'package:flutter/foundation.dart';
 
 import 'chess.dart';
 import 'locate.dart';
+import 'notation.dart';
 import 'pipeline.dart';
 
 /// The four castling rights, in FEN order (KQkq).
@@ -344,6 +345,47 @@ class Diagram extends ChangeNotifier {
     if (castlingField != before) notifyListeners();
   }
 
+  // ------------------------------------------------------------------ notes
+
+  String _title = '', _text = '', _moves = '';
+  (String, String, ParsedMoves)? _parsed;
+
+  /// Chapter name the user gave the diagram; '' keeps "Diagrama N".
+  String get title => _title;
+
+  /// What the book says about the position, written as a comment before the first move.
+  String get text => _text;
+
+  /// The moves as typed from the book (see notation.dart).
+  String get moves => _moves;
+
+  bool get hasNotes => _title.isNotEmpty || _text.isNotEmpty || _moves.isNotEmpty;
+
+  /// Moves that start "1..." also set the side to move (and "1." sets White), unless a check decides it.
+  void setNotes({String? title, String? text, String? moves}) {
+    final next = ((title ?? _title).trim(), (text ?? _text).trim(), (moves ?? _moves).trim());
+    if (next == (_title, _text, _moves)) return;
+    final typed = next.$3 != _moves;
+    _title = next.$1;
+    _text = next.$2;
+    _moves = next.$3;
+    if (typed) _turn = declaredTurn(_moves) ?? _turn;
+    notifyListeners();
+  }
+
+  /// [moves] checked against the position as it is now.
+  ParsedMoves get parsedMoves {
+    final now = fen;
+    final cached = _parsed;
+    if (cached != null && cached.$1 == _moves && cached.$2 == now) return cached.$3;
+    final parsed = parseMoves(_moves, fen: now);
+    _parsed = (_moves, now, parsed);
+    return parsed;
+  }
+
+  /// Why the typed moves cannot all be exported; null when they can (or there are none).
+  String? get movesError => _moves.isEmpty ? null : parsedMoves.error;
+
   // ----------------------------------------------------------------- output
 
   String get placement => gridToPlacement(grid);
@@ -360,11 +402,28 @@ class Diagram extends ChangeNotifier {
     problems.map((p) => describeProblem(p, turn: turn)).toList(),
   );
 
-  /// Something to look at before exporting: doubtful squares or an impossible position.
-  bool get hasWarnings => hasDoubts || problems.isNotEmpty;
+  /// Something to look at before exporting: doubtful squares, an impossible position or an illegal move.
+  bool get hasWarnings => hasDoubts || problems.isNotEmpty || movesError != null;
 
-  /// One-game PGN for this diagram; the Event tag reads "Diagrama [number]".
-  String pgn(int number) => toPgn(fen, event: 'Diagrama $number');
+  /// One-game PGN for this diagram; the Event tag reads [title], or "Diagrama [number]". Only legal moves are
+  /// written: after an [movesError] the game ends at the last legal one.
+  String pgn(int number) {
+    final event = _title.isEmpty ? 'Diagrama $number' : cleanComment(_title);
+    final chapter = _title.isEmpty ? null : event;
+    final comment = cleanComment(_text);
+    if (_moves.isEmpty) return toPgn(fen, event: event, chapter: chapter, comment: comment);
+    final parsed = parsedMoves;
+    final fields = fen.split(' ');
+    fields[5] = '${parsed.firstNumber}'; // number the moves as the book does
+    return toPgn(
+      fields.join(' '),
+      event: event,
+      chapter: chapter,
+      comment: comment,
+      movetext: parsed.movetext(startsWithBlack: turn == 'b'),
+      result: parsed.result,
+    );
+  }
 }
 
 String squareName(int sq) => '${'abcdefgh'[sq % 8]}${8 - sq ~/ 8}';

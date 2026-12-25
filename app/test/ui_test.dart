@@ -4,6 +4,7 @@
 import 'package:chessboard_pgn/src/export.dart';
 import 'package:chessboard_pgn/src/locate.dart';
 import 'package:chessboard_pgn/src/session.dart';
+import 'package:chessboard_pgn/src/ui/board.dart';
 import 'package:chessboard_pgn/src/ui/diagram_block.dart';
 import 'package:chessboard_pgn/src/ui/export_bar.dart';
 import 'package:chessboard_pgn/src/ui/plate.dart';
@@ -721,8 +722,14 @@ void main() {
         expect(find.text('Dudosa 1 de 2'), findsOneWidget);
         expect(find.text('Casilla c6'), findsOneWidget);
         // the second diagram's board is on screen above the sheet
-        final block = find.byType(DiagramBlock).at(1);
+        final block = find.byWidgetPredicate(
+          (w) => w is DiagramBlock && w.number == 2,
+        );
         expect(block, findsOneWidget);
+        final boardTop = tester.getTopLeft(
+          find.descendant(of: block, matching: find.byType(BoardView)),
+        );
+        expect(boardTop.dy, inInclusiveRange(0, 350));
       },
     );
 

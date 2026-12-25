@@ -249,6 +249,68 @@ void registerHomeScenes() {
     }),
   );
 
+  // moves and text of the book: the summary row on the block, and the sheet where they are typed
+  Future<void> notes(WidgetTester tester, String moves, {bool open = false}) async {
+    // the first diagram of the scenes: black to move, forced by a check
+    final row = find.descendant(
+      of: find.byWidgetPredicate((w) => w is DiagramBlock && w.number == 1),
+      matching: find.byKey(const ValueKey('notes')),
+    );
+    await tester.scrollUntilVisible(
+      row,
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.ensureVisible(row);
+    await tester.pumpAndSettle();
+    await tester.tap(row);
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.byKey(const ValueKey('notes-title')),
+      'El rey en la banda',
+    );
+    await tester.enterText(
+      find.byKey(const ValueKey('notes-text')),
+      'Juegan las negras y el rey tiene que salir de la quinta fila.',
+    );
+    await tester.enterText(find.byKey(const ValueKey('notes-moves')), moves);
+    await tester.pumpAndSettle();
+    if (!open) {
+      await tester.tap(find.byKey(const ValueKey('notes-done')));
+      await tester.pumpAndSettle();
+    }
+  }
+
+  registerScene(
+    'block_notes',
+    (env) => _home(),
+    readImage: _read,
+    setup: _session([Capture.three], (t) => notes(t, '1... Ra4 2. Tc4+ Rb5')),
+    textScale13: true,
+  );
+
+  registerScene(
+    'sheet_notes',
+    (env) => _home(),
+    readImage: _read,
+    setup: _session(
+      [Capture.three],
+      (t) => notes(t, '1... Ra4 2. Tc4+ Rb5 3. Td4', open: true),
+    ),
+    textScale13: true,
+  );
+
+  registerScene(
+    'sheet_notes_error',
+    (env) => _home(),
+    readImage: _read,
+    setup: _session(
+      [Capture.three],
+      (t) => notes(t, '1... Ra4 2. Tc8', open: true),
+    ),
+    desktop: false,
+  );
+
   registerScene(
     'block_turn_castling',
     (env) => _home(),

@@ -321,16 +321,27 @@ List<String> validate(String fen) {
   return problems.toList()..sort();
 }
 
-/// Position-only PGN: tag pairs with SetUp/FEN and the unknown-result marker '*'.
-String toPgn(String fen, {String event = 'Diagram'}) {
+/// One PGN game: tag pairs with SetUp/FEN, then [movetext] (none for a position-only game) and [result].
+/// [chapter] is written as ChapterName, the tag Lichess studies export their chapter names in; [comment]
+/// (already cleaned) goes before the first move.
+String toPgn(
+  String fen, {
+  String event = 'Diagram',
+  String? chapter,
+  String comment = '',
+  String movetext = '',
+  String result = '*',
+}) {
+  String tag(String value) => value.replaceAll('\\', '/').replaceAll('"', "'");
   final b = StringBuffer()
-    ..writeln('[Event "$event"]')
+    ..writeln('[Event "${tag(event)}"]')
     ..writeln('[Site "?"]')
     ..writeln('[Date "????.??.??"]')
     ..writeln('[Round "?"]')
     ..writeln('[White "?"]')
     ..writeln('[Black "?"]')
-    ..writeln('[Result "*"]');
+    ..writeln('[Result "$result"]');
+  if (chapter != null) b.writeln('[ChapterName "${tag(chapter)}"]');
   if (fen != startFen) {
     b
       ..writeln('[FEN "$fen"]')
@@ -338,6 +349,12 @@ String toPgn(String fen, {String event = 'Diagram'}) {
   }
   b
     ..writeln()
-    ..writeln('*');
+    ..writeln(
+      [
+        if (comment.isNotEmpty) '{ $comment }',
+        if (movetext.isNotEmpty) movetext,
+        result,
+      ].join(' '),
+    );
   return b.toString();
 }

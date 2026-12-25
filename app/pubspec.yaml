@@ -1,12 +1,13 @@
 name: chessboard_pgn
 description: "Chess diagram image to PGN, 100% on-device (simple test app)."
 publish_to: 'none'
-version: 0.3.0+4
+version: 0.4.0+5
 
 environment:
   sdk: ^3.14.0
 
 dependencies:
+  dartchess: ^0.15.1
   file_picker: ^13.3.3
   flutter:
     sdk: flutter

@@ -2,7 +2,8 @@
 // the number and the status beside it (the error lines and, when there are doubtful squares, the "Revisar
 // dudosas" row), the Leído | Original
 // comparator with "Ajustar recorte" and "Ver desde las negras" on the same row, the board, the turn caption, the
-// castling chips, the actions (Lichess, share or copy, remove) and the FEN with its copy button. No overflow menu.
+// castling chips, the moves and text of the book, the actions (Lichess, share or copy, remove) and the FEN with its
+// copy button. No overflow menu.
 //
 // The block rebuilds only itself: on its own [Diagram], on the changes of its capture and on the actions' state.
 // The shell below is built once and reused while the parent rebuilds with the same number, diagram and actions,
@@ -19,6 +20,7 @@ import 'board.dart';
 import 'equal_row.dart';
 import 'home_actions.dart';
 import 'icons.dart';
+import 'notes_sheet.dart';
 import 'plate.dart';
 import 'scope.dart';
 import 'square_sheet.dart';
@@ -283,7 +285,9 @@ class DiagramBlockState extends State<DiagramBlock> {
             const SizedBox(height: Space.md),
             _turn(context),
             _castling(context),
-            const SizedBox(height: Space.md),
+            const SizedBox(height: Space.sm),
+            _notes(context),
+            const SizedBox(height: Space.sm),
             if (stretched) const Spacer(),
             _actionsRow(context),
             const SizedBox(height: Space.xs),
@@ -698,6 +702,76 @@ class DiagramBlockState extends State<DiagramBlock> {
             ],
           ),
         ],
+      ),
+    );
+  }
+
+  // -------------------------------------------------------------------- notes
+
+  /// "Añadir jugadas y texto" until there is something; then what there is, and the first illegal move if any.
+  Widget _notes(BuildContext context) {
+    void open() => unawaited(
+      showNotesSheet(context, diagram: _d, number: widget.number),
+    );
+    if (!_d.hasNotes) {
+      return Align(
+        alignment: Alignment.centerLeft,
+        child: TextButton.icon(
+          key: const ValueKey('notes'),
+          onPressed: open,
+          icon: const AppIcon(AppIcons.notes),
+          label: const Text('Añadir jugadas y texto'),
+        ),
+      );
+    }
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final error = _d.movesError;
+    final title = [_d.title, _d.text, _d.moves].firstWhere((s) => s.isNotEmpty);
+    final count = _d.moves.isEmpty ? 0 : _d.parsedMoves.moveCount;
+    final detail = error ?? (count > 0 ? legalMovesText(count) : null);
+    return InkWell(
+      key: const ValueKey('notes'),
+      onTap: open,
+      borderRadius: BorderRadius.circular(Corner.control),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: minTarget),
+        child: Row(
+          children: [
+            AppIcon(
+              error == null ? AppIcons.notes : AppIcons.error,
+              size: 20,
+              color: error == null ? scheme.primary : scheme.error,
+            ),
+            const SizedBox(width: Space.sm),
+            Expanded(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title.replaceAll('\n', ' '),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.bodyMedium,
+                  ),
+                  if (detail != null)
+                    Text(
+                      detail,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: error == null
+                            ? scheme.onSurfaceVariant
+                            : scheme.error,
+                      ),
+                    ),
+                ],
+              ),
+            ),
+            AppIcon(AppIcons.go, size: 18, color: scheme.primary),
+          ],
+        ),
       ),
     );
   }

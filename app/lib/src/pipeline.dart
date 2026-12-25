@@ -21,7 +21,11 @@ class PreparedBoard {
     this.fallback = false,
     this.manual = false,
     this.originalCrop,
+    this.covered = const [],
   });
+
+  /// Squares hidden under something coloured (see [coveredSquares]).
+  final List<int> covered;
 
   /// Board box in image pixels.
   final Box box;
@@ -149,6 +153,41 @@ Float32List cutSquares(Gray gray, Box box, {int size = squareSize}) {
   return out;
 }
 
+/// Squares of [box] hidden under something coloured (a viewer's floating button, a page counter). Only on
+/// black-and-white diagrams: when most squares have colour of their own, nothing can be told. Port of
+/// covered_squares in prototype/chessdiag/squares.py.
+List<int> coveredSquares(Rgb rgb, Box box) {
+  final cw = box.width / 8, ch = box.height / 8;
+  final share = List<double>.filled(64, 0);
+  for (var r = 0; r < 8; r++) {
+    for (var f = 0; f < 8; f++) {
+      final x0 = math.max(0, (box.x0 + (f + 0.1) * cw).toInt());
+      final x1 = math.min(rgb.w, (box.x0 + (f + 0.9) * cw).toInt());
+      final y0 = math.max(0, (box.y0 + (r + 0.1) * ch).toInt());
+      final y1 = math.min(rgb.h, (box.y0 + (r + 0.9) * ch).toInt());
+      var coloured = 0, total = 0;
+      for (var y = y0; y < y1; y++) {
+        for (var x = x0; x < x1; x++) {
+          final i = (y * rgb.w + x) * 3;
+          final red = rgb.data[i], green = rgb.data[i + 1], blue = rgb.data[i + 2];
+          final chroma =
+              math.max(red, math.max(green, blue)) -
+              math.min(red, math.min(green, blue));
+          if (chroma > 60) coloured++;
+          total++;
+        }
+      }
+      if (total > 0) share[r * 8 + f] = coloured / total;
+    }
+  }
+  final sorted = [...share]..sort();
+  if ((sorted[31] + sorted[32]) / 2 > 0.02) return const [];
+  return [
+    for (var sq = 0; sq < 64; sq++)
+      if (share[sq] > 0.2) sq,
+  ];
+}
+
 /// The boards of an image plus the size of the (orientation-corrected) image they are measured in.
 class PreparedImage {
   PreparedImage(this.width, this.height, this.boards);
@@ -173,6 +212,7 @@ PreparedImage prepareImage(Uint8List imageBytes) {
         cutSquares(rgb.toGray(), box),
         fallback: true,
         originalCrop: encodeCrop(rgb, box),
+        covered: coveredSquares(rgb, box),
       ),
     ]);
   }
@@ -189,6 +229,7 @@ PreparedImage prepareImage(Uint8List imageBytes) {
         box,
         cutSquares(crop.toGray(), local),
         originalCrop: encodeCrop(rgb, box),
+        covered: coveredSquares(crop, local),
       ),
     );
   }
@@ -222,11 +263,16 @@ PreparedBoard prepareRegion(Uint8List imageBytes, Box region) {
     cutSquares(crop.toGray(), local),
     manual: true,
     originalCrop: encodeCrop(rgb, box),
+    covered: coveredSquares(crop, local),
   );
 }
 
 RecognizedBoard classifyBoard(ModelAssets model, PreparedBoard board) {
   final probs = SquareClassifier.fromAssets(model).classify(board.cells);
+  // a covered square says nothing: no opinion (read as empty, doubtful; a missing king may be put there)
+  for (final sq in board.covered) {
+    probs.fillRange(sq * 13, (sq + 1) * 13, 1 / 13);
+  }
   final d = decode(probs);
   return RecognizedBoard(
     board.box,

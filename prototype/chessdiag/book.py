@@ -11,6 +11,11 @@ Workflow (the data directory stays out of git: page images and glyphs are someon
         Mis-identified rows show up as boards with two kings, back-rank pawns, impossible checks...
   3. python -m chessdiag.train --book data/book/book_cells.npz ...   (see train.py)
 
+Shortcut when the positions are already known (e.g. corrected in the app and copied as FEN), instead of 1-2:
+  python -m chessdiag.book fen --pages data/kings/pages --labels data/kings/positions.json --out data/kings
+positions.json is {"page file stem": ["placement of board 1", "placement of board 2", ...]} in reading
+order; null skips a board and "x" marks a square that cannot be seen (e.g. under a floating button).
+
 Why clustering instead of trusting an existing model: a model that has never seen the typeface is
 confidently wrong in a consistent way (v2 read every pawn of the first book as a bishop), so its
 guesses would poison the labels. Shapes of one typeface cluster almost perfectly, and identifying
@@ -45,9 +50,11 @@ class BookPool:
     parity: np.ndarray  # (N,) 0 = light square, 1 = dark square
 
     @staticmethod
-    def load(path: str | Path, pages: set[str] | None = None) -> "BookPool":
+    def load(path: str | Path, pages: set[str] | None = None, skip_boards: set[int] | None = None) -> "BookPool":
         d = np.load(path)
         keep = np.ones(len(d["cls"]), bool) if pages is None else np.isin(d["page"], list(pages))
+        if skip_boards:
+            keep &= ~np.isin(d["board"], list(skip_boards))
         return BookPool(d["cells"][keep], d["cls"][keep], d["parity"][keep])
 
     def __post_init__(self):
@@ -58,13 +65,20 @@ class BookPool:
         for i, k in enumerate(self.cls):
             self._by_class[int(k)].append(i)
 
+    def has(self, cls: int) -> bool:
+        return cls in self._by_class
+
     def sample(self, cls: int, parity: int, rng: random.Random) -> np.ndarray:
         pool = self._index.get((cls, parity)) or self._by_class.get(cls)  # same class on the other square colour as fallback
         return self.cells[rng.choice(pool)]
 
 
 def render_book_board(grid, pool: BookPool, rng: random.Random):
-    """Board assembled from real cells, then rescaled/blurred/noised/JPEG'd. Returns (RGB uint8, box)."""
+    """Board assembled from real cells, then rescaled/blurred/noised/JPEG'd. Returns (RGB uint8, box).
+
+    Pieces the book never showed are left out of `grid` IN PLACE, so the caller's labels stay true.
+    """
+    grid[:] = [k if pool.has(k) else 0 for k in grid]
     board = np.empty((8 * CELL, 8 * CELL), np.uint8)
     for i, k in enumerate(grid):
         r, f = divmod(i, 8)
@@ -175,6 +189,55 @@ def label(out: Path, rows: list[str]) -> None:
     (out / "labels.json").write_text(json.dumps(labels, indent=1))
 
 
+def parse_known(placement: str) -> list[int]:
+    """64 class ids of a FEN placement; -1 where it says "x" (square not visible)."""
+    grid: list[int] = []
+    for ch in placement.split(" ")[0].replace("/", ""):
+        if ch.isdigit():
+            grid += [0] * int(ch)
+        else:
+            grid.append(-1 if ch == "x" else CLASSES.index(ch))
+    if len(grid) != 64:
+        raise ValueError(f"not 64 squares: {placement}")
+    return grid
+
+
+def from_fen(pages_dir: Path, positions: Path, out: Path) -> None:
+    """book_cells.npz + labels.json from pages whose positions are known."""
+    known = json.loads(positions.read_text())
+    cells, cls, parity, page, board = [], [], [], [], []
+    labels, board_id = {}, 0
+    files = {f.stem: f for f in [*pages_dir.glob("*.jp*g"), *pages_dir.glob("*.png")]}
+    for stem, placements in known.items():
+        img = np.array(Image.open(files[stem]).convert("RGB"))
+        boxes = find_boards(img)
+        if len(boxes) != len(placements):
+            raise SystemExit(f"{stem}: {len(boxes)} boards detected, {len(placements)} positions given")
+        for (x0, y0, x1, y1), placement in zip(boxes, placements):
+            if placement is None:
+                continue
+            pad = 16
+            ox, oy = max(0, int(x0) - pad), max(0, int(y0) - pad)
+            crop = img[oy:int(y1) + pad, ox:int(x1) + pad]
+            square = cut_squares(crop, find_board(crop), CELL)
+            grid = parse_known(placement)
+            for sq, k in enumerate(grid):
+                if k >= 0:
+                    cells.append((square[sq] * 255).round().astype(np.uint8))
+                    cls.append(k)
+                    parity.append((sq // 8 + sq % 8) % 2)
+                    page.append(stem)
+                    board.append(board_id)
+            if -1 not in grid:
+                labels[board_id] = {"page": stem, "placement": placement}
+            board_id += 1
+    out.mkdir(parents=True, exist_ok=True)
+    np.savez_compressed(out / "book_cells.npz", cells=np.stack(cells), cls=np.array(cls, np.int8),
+                        parity=np.array(parity, np.int8), page=np.array(page), board=np.array(board))
+    (out / "labels.json").write_text(json.dumps(labels, indent=1))
+    print(f"{board_id} boards, {len(cells)} squares, pieces seen: {sorted({CLASSES[k] for k in cls if k})}")
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -186,9 +249,15 @@ def main() -> None:
     lb = sub.add_parser("label")
     lb.add_argument("--out", type=Path, required=True)
     lb.add_argument("--rows", required=True, help='symbols of clusters.png rows, top to bottom, e.g. "p P p P n K ..."')
+    fe = sub.add_parser("fen")
+    fe.add_argument("--pages", type=Path, required=True)
+    fe.add_argument("--labels", type=Path, required=True)
+    fe.add_argument("--out", type=Path, required=True)
     a = ap.parse_args()
     if a.cmd == "extract":
         extract(a.pages, a.model, a.out, a.k)
+    elif a.cmd == "fen":
+        from_fen(a.pages, a.labels, a.out)
     else:
         label(a.out, a.rows.split())
 

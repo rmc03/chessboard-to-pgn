@@ -3,7 +3,8 @@
 numpy>=2.0
 opencv-python-headless>=4.9
 Pillow>=10.1
-chess>=1.11        # python-chess: FEN/PGN + legality (reference for the Dart side)
-PyMuPDF>=1.24      # rasterises SVG piece sets for synthetic data
+chess>=1.11,<2     # python-chess: FEN/PGN + legality (2.x removed the STATUS_* names fen.py uses)
+PyMuPDF>=1.24      # rasterises the python-chess pieces for synthetic data
+cairosvg>=2.7      # rasterises SVG piece sets for synthetic data (needs the cairo library)
 tensorflow>=2.18   # Keras training + TFLite export (target runtime: flutter_litert)
 pytest>=8

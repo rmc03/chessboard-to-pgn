@@ -9,12 +9,15 @@ ver [`DESIGN.md`](../DESIGN.md) y [`PRODUCT.md`](../PRODUCT.md) en la raíz):
    revisan una a una. **Leído / Original** compara con el recorte (mantén pulsado el tablero para verlo).
 3. **Toca una casilla** para corregirla. Elige quién mueve y los enroques; verás explicadas las posiciones imposibles.
    Las acciones se deshacen en lugar de pedir confirmación.
-4. **Guardar .pgn** (Ctrl+S en Windows): diálogo de guardado (Android: selector de documentos del sistema; Windows: diálogo
+4. **Añadir jugadas y texto** (opcional, por diagrama): nombre del capítulo, texto del libro y la solución tal como está
+   impresa (R D T A C, K Q R B N o figuritas; variantes entre `( )`, comentarios entre `{ }`). Cada jugada se comprueba
+   contra el tablero; las que no son legales se señalan y no se exportan.
+5. **Guardar .pgn** (Ctrl+S en Windows): diálogo de guardado (Android: selector de documentos del sistema; Windows: diálogo
    nativo) con el nombre `diagramas-AAAAMMDD-HHMM.pgn`; un PGN con una partida por diagrama (`[SetUp "1"] [FEN "…"]`,
-   resultado `*`). Antes de exportar se avisa de los diagramas con dudas o problemas.
-5. **Compartir** (solo Android): hoja de compartir del sistema, como texto, como archivo `.pgn` o **Copiar PGN**. En Windows
+   más el texto y las jugadas en inglés si los hay). Antes de exportar se avisa de los diagramas con dudas o problemas.
+6. **Compartir** (solo Android): hoja de compartir del sistema, como texto, como archivo `.pgn` o **Copiar PGN**. En Windows
    no hay compartir y la barra tiene **Copiar PGN** como botón.
-6. Cada diagrama tiene sus acciones a la vista: Analizar en Lichess, compartir o copiar PGN, copiar FEN, ajustar recorte,
+7. Cada diagrama tiene sus acciones a la vista: Analizar en Lichess, compartir o copiar PGN, copiar FEN, ajustar recorte,
    ver desde las negras y quitar. **Ajustes**: tema, piedra, estilo, coordenadas y juego de piezas.
 
 **Recorte a mano.** Si un diagrama no se detecta o se lee mal: **Recortar a mano** (botón de recorte de la captura) abre la imagen a
@@ -23,6 +26,9 @@ se ajusta solo a la cuadrícula dentro del recorte) y añade el tablero leído c
 tarjeta repite la lectura con otro recorte (parte del rectángulo actual) y sustituye ese diagrama. Si no hay ningún marco, se usa la
 imagen entera como un único tablero (se avisa en la tarjeta). Los tableros cortados por el borde de la pantalla se ignoran:
 desplaza hasta verlos enteros, o recórtalos a mano.
+
+**Casillas tapadas.** En diagramas en blanco y negro, las casillas que quedan bajo algo de color (un botón flotante del
+visor, un contador de página) no se leen: salen marcadas como dudosas para revisarlas a mano.
 
 ## Cómo funciona (sin plugins nativos de ML)
 
@@ -34,6 +40,7 @@ desplaza hasta verlos enteros, o recórtalos a mano.
 | `classifier.dart` | `model.py` — la CNN, ejecutada en Dart puro con los pesos de `assets/model/` |
 | `locate.dart`, `imaging.dart` | `locate.py` — detección de uno o varios tableros |
 | `pipeline.dart` | `pipeline.py`, `squares.py` — recorte de 64 casillas y todo el recorrido (en *isolates*); `prepareRegion` para el recorte manual |
+| `notation.dart` | solo en la app — jugadas y texto del libro: comprobación de legalidad (`dartchess`) y PGN |
 
 Se evita un plugin de TFLite a propósito: es lo que suele romper las compilaciones de escritorio y de CI. La red
 (~9,7 M de multiplicaciones por casilla) calcula 4 canales a la vez con `Float32x4` (SIMD: NEON en ARM, SSE en x86):
@@ -119,8 +126,12 @@ se instalen sobre las anteriores.** El flujo los usa solo si existen; `android/k
 ## Nombre, icono y versión
 
 Nombre visible «Chess to PGN». Los iconos (Android adaptativo y clásico, Windows `.ico`) salen de `python3 tool/make_icons.py`.
-La versión es la de `pubspec.yaml` (`0.3.0+4` → etiqueta `v0.3.0`); las novedades de cada versión van en `CHANGELOG.md`.
+La versión es la de `pubspec.yaml` (`0.4.0+5` → etiqueta `v0.4.0`); las novedades de cada versión van en `CHANGELOG.md`.
 
 Las piezas son SVG de cinco juegos incluidos (`assets/pieces/`); el juego tipográfico usa `assets/fonts/ChessFigures.ttf` (solo los 12 trebejos de DejaVu Sans, 5 kB; licencia en
 `assets/fonts/LICENSE-DejaVu.txt`, se regenera con `python3 tool/make_figures_font.py`), no con la fuente del sistema: Android
 dibuja el peón ♟ como emoji de color fijo y los peones blancos y negros se veían iguales.
+
+**Licencia de `dartchess`.** Las reglas del ajedrez vienen de [`dartchess`](https://pub.dev/packages/dartchess) (de Lichess),
+con licencia **GPL-3.0**: quien distribuya la app compilada (por ejemplo los APK del release) debe hacerlo bajo
+condiciones compatibles con la GPL-3.0, con el código fuente disponible.

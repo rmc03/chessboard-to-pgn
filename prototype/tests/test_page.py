@@ -5,6 +5,7 @@ import numpy as np
 
 from chessdiag.book import CELL, BookPool, render_book_board
 from chessdiag.locate import find_board, find_boards
+from chessdiag.squares import covered_squares
 from chessdiag.synth import random_grid
 
 
@@ -67,3 +68,20 @@ def test_book_pool_composes_boards_from_real_cells():
     h, w = img.shape[:2]
     assert img.shape[2] == 3 and 0 <= box[0] < box[2] <= w and 0 <= box[1] < box[3] <= h
     assert abs((box[2] - box[0]) - (box[3] - box[1])) < 1e-6
+
+
+def test_covered_squares_finds_a_coloured_button_over_a_printed_board():
+    img = np.stack([_board()] * 3, -1)
+    box = (0, 0, 400, 400)
+    assert covered_squares(img, box) == []
+    button = img.copy()
+    cv2.rectangle(button, (250, 355), (399, 399), (40, 40, 220), -1)  # over f1, g1, h1
+    assert covered_squares(button, box) == [61, 62, 63]
+
+
+def test_covered_squares_says_nothing_about_a_coloured_board():
+    green = np.stack([_board()] * 3, -1)
+    green[..., 0] //= 2
+    green[..., 2] //= 2
+    cv2.rectangle(green, (250, 355), (399, 399), (40, 40, 220), -1)
+    assert covered_squares(green, (0, 0, 400, 400)) == []
