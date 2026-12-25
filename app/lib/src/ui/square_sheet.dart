@@ -111,7 +111,6 @@ class _SquareSheetState extends State<SquareSheet> {
     final theme = Theme.of(context);
     final text = theme.textTheme;
     final scheme = theme.colorScheme;
-    final warning = context.app.warning;
     final current = _d.grid[_square];
     final read = _d.readClass(_square);
     final changed = _d.changedFromRead(_square);
@@ -147,11 +146,11 @@ class _SquareSheetState extends State<SquareSheet> {
                   const SizedBox(width: Space.md),
                   Semantics(
                     liveRegion: true,
-                    child: _flag('Dudosa $_step de $_total', text, warning),
+                    child: _flag('Dudosa $_step de $_total', text),
                   ),
                 ] else if (doubtful) ...[
                   const SizedBox(width: Space.md),
-                  _flag('Dudosa', text, warning),
+                  _flag('Dudosa', text),
                 ],
               ],
             ),
@@ -208,7 +207,7 @@ class _SquareSheetState extends State<SquareSheet> {
                 ],
               ],
             ),
-            const SizedBox(height: Space.lg),
+            const SizedBox(height: Space.md),
             LayoutBuilder(
               builder: (context, c) {
                 const gap = Space.sm;
@@ -239,7 +238,7 @@ class _SquareSheetState extends State<SquareSheet> {
                 );
               },
             ),
-            const SizedBox(height: Space.lg),
+            const SizedBox(height: Space.md),
             _answers(current, doubtful),
           ],
         ),
@@ -249,14 +248,39 @@ class _SquareSheetState extends State<SquareSheet> {
 
   static const double _compareTile = 56;
 
-  Widget _flag(String label, TextTheme text, Color warning) => Row(
-    mainAxisSize: MainAxisSize.min,
-    children: [
-      AppIcon(AppIcons.warning, size: 18, color: warning),
-      const SizedBox(width: Space.xs),
-      Text(label, style: text.labelLarge?.copyWith(color: warning)),
-    ],
-  );
+  /// The same highlighter stroke as the header of the diagram.
+  Widget _flag(String label, TextTheme text) {
+    final app = context.app;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: app.warningContainer,
+        borderRadius: BorderRadius.circular(Corner.control),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(
+          horizontal: Space.sm,
+          vertical: Space.xs,
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            AppIcon(
+              AppIcons.warning,
+              size: 16,
+              color: app.onWarningContainer,
+            ),
+            const SizedBox(width: Space.xs),
+            Text(
+              label,
+              style: text.labelLarge?.tabular.copyWith(
+                color: app.onWarningContainer,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 
   /// The answers under the pieces:
   ///  * a doubtful empty square: one filled "Está vacía";

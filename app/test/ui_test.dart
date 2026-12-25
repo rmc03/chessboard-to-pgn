@@ -7,7 +7,7 @@ import 'package:chessboard_pgn/src/session.dart';
 import 'package:chessboard_pgn/src/ui/board.dart';
 import 'package:chessboard_pgn/src/ui/diagram_block.dart';
 import 'package:chessboard_pgn/src/ui/export_bar.dart';
-import 'package:chessboard_pgn/src/ui/plate.dart';
+import 'package:chessboard_pgn/src/ui/marks.dart';
 import 'package:chessboard_pgn/src/ui/theme.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -70,37 +70,27 @@ void main() {
     );
 
     testWidgets(
-      'the example carries a muted plate (stone and an outline, no enamel), "Elegir captura" is the plate button',
+      'the example carries a muted number beside its status; "Elegir captura" is the filled button',
       (tester) async {
         final home = Home(sessionWith({}));
         await home.pump(tester);
-        final plate = tester.widget<EnamelPlate>(find.byType(EnamelPlate));
-        expect(plate.muted, isTrue);
-        expect(plate.number, 1);
-        final scheme = Theme.of(tester.element(find.byType(EnamelPlate)))
-            .colorScheme;
-        final decoration =
-            tester
-                    .widget<DecoratedBox>(
-                      find
-                          .descendant(
-                            of: find.byType(EnamelPlate),
-                            matching: find.byType(DecoratedBox),
-                          )
-                          .first,
-                    )
-                    .decoration
-                as ShapeDecoration;
-        expect(decoration.color, scheme.surfaceContainerHighest);
-        expect(decoration.shape, isNot(isA<PlateBorder>()), reason: 'no rule');
+        final numeral = tester.widget<DiagramNumber>(
+          find.byType(DiagramNumber),
+        );
+        expect(numeral.muted, isTrue);
+        expect(numeral.number, 1);
 
-        final button = tester.widget<FilledButton>(
+        expect(
+          find.widgetWithText(FilledButton, 'Elegir captura'),
+          findsOneWidget,
+        );
+        final button = tester.getSize(
           find.widgetWithText(FilledButton, 'Elegir captura'),
         );
-        expect(button.style!.shape!.resolve(const {}), isA<PlateBorder>());
-        // the status line sits to the right of the plate, centred on it
+        expect(button.height, greaterThanOrEqualTo(48));
+        // the status line sits to the right of the number, centred on it
         final warn = tester.getRect(find.text('2 casillas dudosas'));
-        final rect = tester.getRect(find.byType(EnamelPlate));
+        final rect = tester.getRect(find.byType(DiagramNumber));
         expect(warn.left, greaterThan(rect.right));
         expect(warn.center.dy, closeTo(rect.center.dy, 3));
       },
@@ -780,10 +770,8 @@ void main() {
         // Lichess is still enabled on the flagged diagrams
         expect(
           tester
-              .widget<ButtonStyleButton>(
-                find.byKey(const ValueKey('lichess')).first,
-              )
-              .onPressed,
+              .widget<InkWell>(find.byKey(const ValueKey('lichess')).first)
+              .onTap,
           isNotNull,
         );
       },

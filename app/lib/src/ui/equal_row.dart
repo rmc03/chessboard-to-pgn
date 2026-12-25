@@ -5,7 +5,7 @@
 // lives in one), so this render object lays the children out twice: loosely to find the tallest, then tightly.
 // A row with fewer children than [columns] (the last one) keeps the cell width of a full row.
 //
-// The header of a block (its plate and status) can also differ in height from one block of the row to the next
+// The header of a block (its number and status) can also differ in height from one block of the row to the next
 // (an impossible position adds lines, a doubtful square adds a review row). A block marks its header with
 // [RowHeaderSlot]; the row gives every slot in it the height of the tallest header, so the boards below line up
 // across the row whatever the statuses are. A slot outside a row is a plain box.
@@ -40,8 +40,8 @@ class EqualHeightRow extends MultiChildRenderObjectWidget {
   }
 }
 
-/// The header of a block in an [EqualHeightRow]: it is as tall as the tallest header of the row (its content keeps
-/// the top). Anywhere else it is as tall as its child.
+/// The header of a block in an [EqualHeightRow]: it is as tall as the tallest header of the row (its content fills
+/// it). Anywhere else it is as tall as its child, which must be able to tell its intrinsic height.
 class RowHeaderSlot extends SingleChildRenderObjectWidget {
   const RowHeaderSlot({super.key, required super.child});
 
@@ -111,14 +111,17 @@ class _RenderHeaderSlot extends RenderShiftedBox {
       size = constraints.constrain(Size(constraints.minWidth, _minHeight));
       return;
     }
+    // The row gives every header the height of the tallest one and the content fills it (the rules of the header
+    // reach the bottom); the natural height is read from the intrinsics, so a header that shrinks lets go.
+    naturalHeight = child.getMaxIntrinsicHeight(constraints.maxWidth);
     child.layout(
       BoxConstraints(
         minWidth: constraints.minWidth,
         maxWidth: constraints.maxWidth,
+        minHeight: _minHeight,
       ),
       parentUsesSize: true,
     );
-    naturalHeight = child.size.height;
     size = constraints.constrain(
       Size(child.size.width, math.max(child.size.height, _minHeight)),
     );

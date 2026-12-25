@@ -93,7 +93,7 @@ void main() {
             .getBottomLeft(
               find.descendant(
                 of: b,
-                matching: find.byKey(const ValueKey('fen-line')),
+                matching: find.byKey(const ValueKey('lichess')),
               ),
             )
             .dy,
@@ -130,7 +130,7 @@ void main() {
       ),
       findsNothing,
     );
-    // the FEN lines sit at the bottom of the equal-height blocks
+    // the rows of actions sit at the bottom of the equal-height blocks
     expect(bottoms.map((y) => y.round()).toSet().length, 1, reason: '$bottoms');
   });
 
@@ -150,9 +150,12 @@ void main() {
       for (final target in [
         find.descendant(
           of: last,
-          matching: find.byKey(const ValueKey('fen-line')),
+          matching: find.byKey(const ValueKey('notes')),
         ),
-        find.descendant(of: last, matching: find.text('Analizar en Lichess')),
+        find.descendant(
+          of: last,
+          matching: find.byKey(const ValueKey('lichess')),
+        ),
       ]) {
         expect(target.hitTestable(), findsOneWidget);
         expect(tester.getRect(target).bottom, lessThanOrEqualTo(list.bottom));

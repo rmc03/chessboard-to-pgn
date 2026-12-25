@@ -19,7 +19,7 @@ Widget _host(
   double side = 400,
   Brightness b = Brightness.light,
 }) => MaterialApp(
-  theme: buildTheme(stones.first, b),
+  theme: buildTheme(boardInks.first, b),
   home: Scaffold(
     body: Center(
       child: RepaintBoundary(
@@ -127,16 +127,17 @@ void main() {
         final r = tester.getRect(find.byKey(const ValueKey('square-17')));
         expect(
           r.center,
-          black
-              ? board.topLeft + layout.cellRect(flipSquare(17)).center
-              : board.topLeft + layout.cellRect(17).center,
+          offsetMoreOrLessEquals(
+            board.topLeft +
+                layout.cellRect(black ? flipSquare(17) : 17).center,
+          ),
         );
       },
     );
   }
 
   testWidgets(
-    'doubtful squares get the amber marker, others do not; selected gets the green rule',
+    'doubtful squares get the amber marker, others do not; selected gets the blue rule',
     (tester) async {
       await tester.pumpWidget(
         _host(
@@ -160,8 +161,8 @@ void main() {
       expect(_at(px, corner(20).dx, corner(20).dy), isNot(amber));
       // 2 dp rule on the left edge of the doubtful square
       expect(_at(px, cell(21).left + 1, cell(21).center.dy + 12), amber);
-      // selected e4 (36): 1 dp white hairline outside a 3 dp green ring
-      final deep = selectionTone(stones.first);
+      // selected e4 (36): 1 dp white hairline outside a 3 dp blue ring
+      final deep = selectionTone(boardInks.first);
       expect(
         _at(px, cell(36).left + 0.2, cell(36).center.dy + 12),
         BoardMarks.pieceWhite,
@@ -175,9 +176,9 @@ void main() {
   );
 
   testWidgets(
-    'flat, stone and printed styles: stone squares (plain or speckled) versus white paper with black hatching',
+    'flat, hatched and printed styles: ink squares versus white paper hatched in the ink or in black',
     (tester) async {
-      final stone = stones.first;
+      final ink = boardInks.first;
       for (final style in BoardStyle.values) {
         await tester.pumpWidget(
           _host(
@@ -196,114 +197,131 @@ void main() {
           return _at(px, rect.left + dx, rect.top + dy);
         }
 
-        // share of the pixels of a square that have exactly [color]
-        double share(int sq, Color color) {
-          final rect = layout.cellRect(sq);
-          var hit = 0, total = 0;
-          for (var y = 3.0; y < rect.height - 3; y++) {
-            for (var x = 3.0; x < rect.width - 3; x++) {
-              total++;
-              if (_at(px, rect.left + x, rect.top + y) == color) hit++;
+        // how many pixels of the dark square a7 are [line] coloured, and how many are nearer paper than the line
+        (int, int) count(Color line) {
+          final rect = layout.cellRect(8);
+          var inked = 0, white = 0;
+          final half = (lightnessOf(BoardMarks.paper) + lightnessOf(line)) / 2;
+          for (var y = 2.0; y < rect.height - 2; y++) {
+            for (var x = 2.0; x < rect.width - 2; x++) {
+              final c = _at(px, rect.left + x, rect.top + y);
+              if (lightnessOf(c) > half) white++;
+              if (contrastDark(c, line)) inked++;
             }
           }
-          return hit / total;
+          return (inked, white);
         }
 
         // a8 (0,0) is light, a7 (1,0) is dark
         if (style == BoardStyle.flat) {
-          expect(sample(0, 0, 25, 25), stone.lightSquare);
-          expect(sample(1, 0, 25, 25), stone.darkSquare);
-          expect(share(0, stone.lightSquare), 1.0);
-        } else if (style == BoardStyle.stone) {
-          // the speckle is faint: most of the board is still the stone, but not all of it
-          var hit = 0.0;
-          for (var sq = 0; sq < 64; sq++) {
-            final dark = ((sq ~/ 8) + (sq % 8)).isOdd;
-            hit += share(sq, dark ? stone.darkSquare : stone.lightSquare);
-          }
-          expect(hit / 64, inInclusiveRange(0.7, 0.999));
+          expect(sample(0, 0, 25, 25), ink.lightSquare);
+          expect(sample(1, 0, 25, 25), ink.darkSquare);
         } else {
           expect(sample(0, 0, 25, 25), BoardMarks.paper);
-          var inked = 0, white = 0;
-          final rect = layout.cellRect(8);
-          for (var y = 2.0; y < rect.height - 2; y++) {
-            for (var x = 2.0; x < rect.width - 2; x++) {
-              final c = _at(px, rect.left + x, rect.top + y);
-              if (c == BoardMarks.paper) white++;
-              if (contrastDark(c, BoardMarks.pieceBlack)) inked++;
-            }
-          }
-          expect(inked, greaterThan(300), reason: 'black hatching lines');
-          expect(white, greaterThan(300), reason: 'paper between the lines');
+          final line = style == BoardStyle.hatched
+              ? ink.darkSquare
+              : BoardMarks.pieceBlack;
+          final (inked, white) = count(line);
+          expect(inked, greaterThan(300), reason: '${style.name} lines');
+          expect(white, greaterThan(150), reason: 'paper between the lines');
         }
       }
     },
   );
 
   testWidgets(
-    'the stone style has a granite frame with a bevel; the other styles have only a margin',
+    'a thin ink rule frames the squares, the same in every style and at both brightnesses',
     (tester) async {
-      Future<({ByteData data, int width})> render(BoardStyle style) async {
-        await tester.pumpWidget(
-          _host(
-            BoardView.fromGrid(
-              grid: List<int>.filled(64, 0),
-              style: style,
-              showCoordinates: false,
-              size: 400,
-            ),
-          ),
-        );
-        return _pixels(tester);
-      }
-
       final layout = BoardLayout(400, coordinates: false);
-      expect(layout.frame, inInclusiveRange(3, 6));
-      final stone = await render(BoardStyle.stone);
-      // middle of the left band of the frame: granite (dark, grey) and not the background of the page
-      final mid = Offset(layout.frame / 2 + 0.5, 200);
-      final granite = _at(stone, mid.dx, mid.dy);
-      expect(lightnessOf(granite), inInclusiveRange(20, 50));
-      // bevel: the outer top-left edge is lighter than the bottom-right edge
-      final lit = _at(stone, 200, 0.5), shade = _at(stone, 200, 399.5);
-      expect(lightnessOf(lit), greaterThan(lightnessOf(shade)));
-      // a dark hairline between frame and squares
-      final hair = _at(stone, layout.boardRect.left - 0.5, 200);
-      expect(lightnessOf(hair), lessThan(lightnessOf(granite)));
-      final flat = await render(BoardStyle.flat);
-      expect(
-        _at(flat, mid.dx, mid.dy),
-        _at(flat, 1, 1),
-        reason: 'margin only: same as the corner',
-      );
-    },
-  );
-
-  testWidgets(
-    'the terrazzo is deterministic: two renders of the same board are identical',
-    (tester) async {
-      Future<List<int>> bytes() async {
-        await tester.pumpWidget(
-          _host(
-            BoardView.fromGrid(
-              grid: List<int>.filled(64, 0),
-              style: BoardStyle.stone,
-              showCoordinates: false,
-              size: 300,
+      expect(layout.frame, inInclusiveRange(1, 2));
+      for (final b in Brightness.values) {
+        for (final style in BoardStyle.values) {
+          await tester.pumpWidget(
+            _host(
+              BoardView.fromGrid(
+                grid: List<int>.filled(64, 0),
+                style: style,
+                showCoordinates: false,
+                size: 400,
+              ),
+              b: b,
             ),
-            side: 300,
-          ),
-        );
-        final p = await _pixels(tester);
-        return p.data.buffer.asUint8List().toList();
+          );
+          await tester.pump(const Duration(seconds: 1)); // the theme animation
+          final px = await _pixels(tester);
+          final rule = buildTheme(boardInks.first, b).extension<AppTheme>()!.rule;
+          expect(_at(px, 0.5, 220), rule, reason: '$b $style left');
+          expect(_at(px, 399.5, 220), rule, reason: '$b $style right');
+          expect(_at(px, 220, 0.5), rule, reason: '$b $style top');
+          expect(_at(px, 220, 399.5), rule, reason: '$b $style bottom');
+        }
       }
-
-      final a = await bytes();
-      await tester.pumpWidget(const SizedBox());
-      final b = await bytes();
-      expect(a, b);
+      // the squares start right after the rule: no margin, no strip for coordinates
+      expect(layout.boardRect.left, layout.frame);
+      expect(layout.boardRect.width, closeTo(400 - 2 * layout.frame, 1e-9));
     },
   );
+
+  testWidgets('two renders of the same hatched board are identical', (
+    tester,
+  ) async {
+    Future<List<int>> bytes() async {
+      await tester.pumpWidget(
+        _host(
+          BoardView.fromGrid(
+            grid: List<int>.filled(64, 0),
+            style: BoardStyle.hatched,
+            showCoordinates: false,
+            size: 300,
+          ),
+          side: 300,
+        ),
+      );
+      final p = await _pixels(tester);
+      return p.data.buffer.asUint8List().toList();
+    }
+
+    final a = await bytes();
+    await tester.pumpWidget(const SizedBox());
+    final b = await bytes();
+    expect(a, b);
+  });
+
+  testWidgets('coordinates are written inside the edge squares', (tester) async {
+    Future<int> inkPixels({required bool coordinates}) async {
+      await tester.pumpWidget(
+        _host(
+          BoardView.fromGrid(
+            grid: List<int>.filled(64, 0),
+            style: BoardStyle.flat,
+            showCoordinates: coordinates,
+            size: 400,
+          ),
+        ),
+      );
+      final px = await _pixels(tester);
+      final layout = BoardLayout(400, coordinates: coordinates);
+      var found = 0;
+      // the top left corner of a8 (rank "8") and the bottom right corner of h1 (file "h")
+      for (final area in [
+        layout.cellRect(0).topLeft & const Size(14, 14),
+        Rect.fromPoints(
+          layout.cellRect(63).bottomRight,
+          layout.cellRect(63).bottomRight - const Offset(14, 14),
+        ),
+      ]) {
+        for (var y = area.top + 1; y < area.bottom - 1; y++) {
+          for (var x = area.left + 1; x < area.right - 1; x++) {
+            if (_at(px, x, y) == BoardMarks.ink) found++;
+          }
+        }
+      }
+      return found;
+    }
+
+    expect(await inkPixels(coordinates: false), 0);
+    expect(await inkPixels(coordinates: true), greaterThan(20));
+  });
 
   testWidgets('the doubtful mark glows in the dark theme only', (tester) async {
     Future<({ByteData data, int width})> render(Brightness b) async {
@@ -371,28 +389,26 @@ void main() {
     );
   });
 
-  test('layout: coordinates live in a strip outside the squares and disappear on tiny boards', () {
+  test('layout: a thin frame, coordinates cost no width and disappear on tiny boards', () {
     final l = BoardLayout(400, coordinates: true);
-    expect(l.gutter, greaterThanOrEqualTo(14));
-    expect(l.frame, inInclusiveRange(3, 6));
-    expect(l.frameRect.left, l.gutter);
-    expect(l.frameRect.right, 400);
-    expect(l.frameRect.bottom, 400 - l.gutter);
-    expect(l.boardRect.left, l.gutter + l.frame);
+    expect(l.coordinates, isTrue);
+    expect(l.frame, inInclusiveRange(1, 2));
+    expect(l.frameRect, const Rect.fromLTWH(0, 0, 400, 400));
+    expect(l.boardRect.left, l.frame);
     expect(l.boardRect.top, l.frame);
-    expect(l.boardRect.right, 400 - l.frame);
-    expect(l.boardRect.bottom, 400 - l.gutter - l.frame);
+    expect(l.boardRect.right, closeTo(400 - l.frame, 1e-9));
+    expect(l.boardRect.bottom, closeTo(400 - l.frame, 1e-9));
     expect(l.boardRect.width, l.board);
-    expect(l.cellRect(63).right, 400 - l.frame);
+    expect(l.cellRect(63).right, closeTo(400 - l.frame, 1e-9));
     expect(l.cellRect(0).topLeft, l.boardRect.topLeft);
-    expect(BoardLayout(400, coordinates: false).gutter, 0);
-    expect(BoardLayout(120, coordinates: true).gutter, 0);
-    expect(BoardLayout(120, coordinates: true).frame, 3);
-    expect(BoardLayout(120, coordinates: true).board, 114);
+    // the squares are the same with or without coordinates
+    expect(BoardLayout(400, coordinates: false).board, l.board);
+    expect(BoardLayout(120, coordinates: true).coordinates, isFalse);
+    expect(BoardLayout(120, coordinates: true).board, 118);
     expect(
       BoardLayout(900, coordinates: false).frame,
-      6,
-      reason: 'scaled, capped at 6 dp',
+      2,
+      reason: 'scaled, capped at 2 dp',
     );
   });
 
@@ -460,21 +476,21 @@ void main() {
 
 void _extra() {
   test(
-    'selected ring: 3:1 or more against both squares of every stone, green',
+    'selected ring: 3:1 or more against both squares of every ink, blue',
     () {
-      for (final stone in stones) {
-        final tone = selectionTone(stone);
+      for (final ink in boardInks) {
+        final tone = selectionTone(ink);
         expect(
-          contrastRatio(tone, stone.lightSquare),
+          contrastRatio(tone, ink.lightSquare),
           greaterThanOrEqualTo(3),
-          reason: '${stone.id} on light',
+          reason: '${ink.id} on light',
         );
         expect(
-          contrastRatio(tone, stone.darkSquare),
+          contrastRatio(tone, ink.darkSquare),
           greaterThanOrEqualTo(3),
-          reason: '${stone.id} on dark',
+          reason: '${ink.id} on dark',
         );
-        // park-bench green (darkened only where that is not enough)
+        // ballpoint blue (darkened only where that is not enough)
         expect(
           lightnessOf(tone),
           lessThanOrEqualTo(lightnessOf(BoardMarks.selection)),
@@ -482,14 +498,14 @@ void _extra() {
         final c = HSLColor.fromColor(tone);
         expect(
           c.hue,
-          inInclusiveRange(140, 170),
-          reason: '${stone.id} stays green',
+          inInclusiveRange(215, 240),
+          reason: '${ink.id} stays blue',
         );
       }
     },
   );
 
-  testWidgets('selected ring is the same green in the dark theme', (
+  testWidgets('selected ring is the same blue in the dark theme', (
     tester,
   ) async {
     await tester.pumpWidget(
@@ -508,7 +524,7 @@ void _extra() {
     final cell = BoardLayout(400, coordinates: false).cellRect(36);
     expect(
       _at(px, cell.left + 2.5, cell.center.dy + 12),
-      selectionTone(stones.first),
+      selectionTone(boardInks.first),
     );
   });
 
@@ -529,7 +545,7 @@ void _extra() {
     expect(_at(px, cell.right - 8, cell.top + 8), BoardMarks.doubt);
     expect(
       _at(px, cell.left + 2.5, cell.center.dy + 12),
-      selectionTone(stones.first),
+      selectionTone(boardInks.first),
     );
   });
 
@@ -541,7 +557,7 @@ void _extra() {
     var tick = 0;
     await tester.pumpWidget(
       MaterialApp(
-        theme: buildTheme(stones.first, Brightness.light),
+        theme: buildTheme(boardInks.first, Brightness.light),
         home: Scaffold(
           body: StatefulBuilder(
             builder: (context, setState) {

@@ -26,7 +26,7 @@ void main() {
   );
 
   testWidgets(
-    'laying another stone animates the theme (about 200 ms) through MaterialApp',
+    'changing the ink animates the theme (about 200 ms) through MaterialApp',
     (tester) async {
       final settings = AppSettings(themeMode: ThemeMode.light);
       await tester.pumpWidget(ChessPgnApp(settings: settings));
@@ -35,28 +35,28 @@ void main() {
               .appBarTheme
               .backgroundColor!;
       final before = bar();
-      await settings.setStoneId('pizarra');
+      await settings.setInkId('rojo');
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 100));
-      // the shell is park-bench green whatever the stone: only the board changes
+      // the paper of the page is the same whatever the ink: only the board changes
       expect(bar(), before);
       Color light() =>
           AppTheme.of(tester.element(find.byType(Scaffold).first)).boardLight;
       expect(
         light(),
-        isNot(stoneById('pizarra').lightSquare),
+        isNot(boardInkById('rojo').lightSquare),
         reason: 'mid-animation',
       );
       await tester.pump(const Duration(milliseconds: 200));
-      expect(light(), stoneById('pizarra').lightSquare);
+      expect(light(), boardInkById('rojo').lightSquare);
       expect(
-        AppTheme.of(tester.element(find.byType(Scaffold).first)).stone.id,
-        'pizarra',
+        AppTheme.of(tester.element(find.byType(Scaffold).first)).ink.id,
+        'rojo',
       );
     },
   );
 
-  testWidgets('with "remove animations" the new stone applies at once', (
+  testWidgets('with "remove animations" the new ink applies at once', (
     tester,
   ) async {
     tester.platformDispatcher.accessibilityFeaturesTestValue =
@@ -64,12 +64,12 @@ void main() {
     addTearDown(tester.platformDispatcher.clearAllTestValues);
     final settings = AppSettings(themeMode: ThemeMode.light);
     await tester.pumpWidget(ChessPgnApp(settings: settings));
-    await settings.setStoneId('nogal');
+    await settings.setInkId('sepia');
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 1));
     expect(
       AppTheme.of(tester.element(find.byType(Scaffold).first)).boardDark,
-      stoneById('nogal').darkSquare,
+      boardInkById('sepia').darkSquare,
     );
   });
 }

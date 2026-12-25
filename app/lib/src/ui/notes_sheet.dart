@@ -74,7 +74,7 @@ class _NotesSheetState extends State<NotesSheet> {
                 style: text.titleLarge,
               ),
             ),
-            const SizedBox(height: Space.lg),
+            const SizedBox(height: Space.md),
             TextField(
               key: const ValueKey('notes-title'),
               controller: _title,

@@ -59,20 +59,26 @@ void main() {
     grid[16] = blackPawn; // light square (row 2, col 0)
     grid[17] = whitePawn; // dark square
     final key = GlobalKey();
+    // 58.5 dp squares (a 472 dp board with its 2 dp rule): the share of pixels below depends on how the font
+    // rasterizes at the square's size, so the size the figures were tuned at is kept
+    const side = 472.0;
     await tester.pumpWidget(
       MaterialApp(
         home: Material(
-          child: RepaintBoundary(
-            key: key,
-            child: SizedBox(
-              width: 480,
-              height: 480,
-              // the built-in set (no SVG), no coordinates: only squares and figures
-              child: BoardView.fromGrid(
-                grid: grid,
-                pieceSetId: PieceSetCatalog.fallbackId,
-                showCoordinates: false,
-                style: BoardStyle.flat,
+          child: Align(
+            alignment: Alignment.topLeft,
+            child: RepaintBoundary(
+              key: key,
+              child: SizedBox(
+                width: side,
+                height: side,
+                // the built-in set (no SVG), no coordinates: only squares and figures
+                child: BoardView.fromGrid(
+                  grid: grid,
+                  pieceSetId: PieceSetCatalog.fallbackId,
+                  showCoordinates: false,
+                  style: BoardStyle.flat,
+                ),
               ),
             ),
           ),
@@ -93,10 +99,11 @@ void main() {
         File(out).writeAsBytesSync(png!.buffer.asUint8List());
       }
     });
-    expect(image.width, 480);
+    expect(image.width, side);
 
     // share of pure white / pure black pixels in a square (the squares themselves are tinted, never pure)
-    final layout = BoardLayout(480, coordinates: false);
+    final layout = BoardLayout(side, coordinates: false);
+    expect(layout.cell, 58.5);
     (double, double) whiteBlack(int sq) {
       final rect = layout.cellRect(sq);
       final x0 = rect.left.ceil(), y0 = rect.top.ceil();

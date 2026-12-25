@@ -16,6 +16,7 @@ los botones usan siempre `AppIcon`, nunca `HugeIcon` directo). Diccionario (una 
 | Ajustes | `strokeRoundedSettings02` |
 | Añadir captura / elegir captura | `strokeRoundedImageAdd02` |
 | Recortar a mano / ajustar recorte / recortar otro tablero | `strokeRoundedCrop` |
+| Ver el original de la captura | `strokeRoundedView` |
 | Jugadas y texto del diagrama | `strokeRoundedPencilEdit02` |
 | Quitar (diagrama, captura) | `strokeRoundedDelete02` |
 | Quitar todas las capturas | `strokeRoundedDelete04` |
@@ -38,6 +39,8 @@ los botones usan siempre `AppIcon`, nunca `HugeIcon` directo). Diccionario (una 
 | Licencias | `strokeRoundedLicense` |
 | Sin tablero encontrado | `strokeRoundedSearch01` |
 
-Ningún menú de tres puntos: todas las acciones son botones visibles (no hay icono de «Más»).
+Ningún menú de tres puntos: todas las acciones son botones visibles (no hay icono de «Más»). En el bloque de un
+diagrama las acciones van en una fila de casillas con **icono y nombre** debajo (`ToolRow`); un icono sin nombre
+solo se usa donde el sentido es universal (ajustes, cerrar, quitar, recortar en la cabecera de la captura).
 
 Si una acción nueva necesita icono, se añade aquí primero.

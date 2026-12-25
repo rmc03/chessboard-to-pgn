@@ -1,4 +1,4 @@
-// Ajustes (docs/ux-spec.md, 4.4): theme, stone, board style, coordinates, piece set and "Acerca de".
+// Ajustes (docs/ux-spec.md, 4.4): theme, ink, board style, coordinates, piece set and "Acerca de".
 //
 // A live preview board is fixed at the top (compact width) or in its own column (>= 840 dp wide, where the
 // controls sit to its right in a constrained column, not a stretched phone). Every change goes straight to
@@ -75,20 +75,26 @@ class _CompactLayout extends StatelessWidget {
     final size = MediaQuery.sizeOf(context);
     final scheme = Theme.of(context).colorScheme;
     final gutter = Space.gutter(size.width);
-    final side = (size.width * 0.56)
-        .clamp(150.0, 232.0)
-        .clamp(0.0, size.height * 0.32);
+    final side = (size.width * 0.48)
+        .clamp(150.0, 200.0)
+        .clamp(0.0, size.height * 0.28);
     return Column(
       children: [
         // The preview stays put while the controls scroll under it.
-        ColoredBox(
-          color: scheme.surfaceContainerLow,
-          child: SizedBox(
-            width: double.infinity,
-            child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: Space.lg),
-              child: Center(
-                child: _Preview(settings: scope.settings, side: side),
+        DecoratedBox(
+          position: DecorationPosition.foreground,
+          decoration: BoxDecoration(
+            border: Border(bottom: BorderSide(color: scheme.outlineVariant)),
+          ),
+          child: ColoredBox(
+            color: scheme.surfaceContainerLow,
+            child: SizedBox(
+              width: double.infinity,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: Space.md),
+                child: Center(
+                  child: _Preview(settings: scope.settings, side: side),
+                ),
               ),
             ),
           ),
@@ -122,10 +128,10 @@ class _WideLayout extends StatelessWidget {
     final text = Theme.of(context).textTheme;
     final scheme = Theme.of(context).colorScheme;
     final settings = scope.settings;
-    final stone = stoneById(settings.stoneId);
+    final ink = boardInkById(settings.inkId);
     final set = scope.catalog.resolve(settings.pieceSetId);
     final summary = [
-      stone.name,
+      ink.name,
       _styleNames[settings.boardStyle]!,
       set.name,
     ].join(' · ');
@@ -142,6 +148,7 @@ class _WideLayout extends StatelessWidget {
                 child: DecoratedBox(
                   decoration: BoxDecoration(
                     color: scheme.surfaceContainerLow,
+                    border: Border.all(color: scheme.outlineVariant),
                     borderRadius: BorderRadius.circular(Corner.container),
                   ),
                   child: Padding(
@@ -185,7 +192,7 @@ class _WideLayout extends StatelessWidget {
   }
 }
 
-/// The live preview: a real position in the current stone, style, piece set and coordinates.
+/// The live preview: a real position in the current ink, style, piece set and coordinates.
 class _Preview extends StatelessWidget {
   const _Preview({required this.settings, required this.side});
 
@@ -234,11 +241,11 @@ class _Controls extends StatelessWidget {
           selected: {settings.themeMode},
           onSelectionChanged: (s) => unawaited(settings.setThemeMode(s.first)),
         ),
-        const SizedBox(height: Space.lg),
-        const _Label('Piedra'),
-        _StonePicker(
-          selectedId: settings.stoneId,
-          onSelected: (id) => unawaited(settings.setStoneId(id)),
+        const SizedBox(height: Space.md),
+        const _Label('Tinta del tablero'),
+        _InkPicker(
+          selectedId: settings.inkId,
+          onSelected: (id) => unawaited(settings.setInkId(id)),
         ),
         const _Section('Tablero'),
         const _Label('Estilo'),
@@ -246,22 +253,21 @@ class _Controls extends StatelessWidget {
           expandedInsets: EdgeInsets.zero,
           showSelectedIcon: false,
           segments: const [
-            ButtonSegment(value: BoardStyle.stone, label: Text('Piedra')),
             ButtonSegment(value: BoardStyle.flat, label: Text('Liso')),
+            ButtonSegment(value: BoardStyle.hatched, label: Text('Rayado')),
             ButtonSegment(value: BoardStyle.printed, label: Text('Impreso')),
           ],
           selected: {settings.boardStyle},
           onSelectionChanged: (s) => unawaited(settings.setBoardStyle(s.first)),
         ),
-        const SizedBox(height: Space.sm),
         SwitchListTile(
           contentPadding: EdgeInsets.zero,
           title: const Text('Coordenadas'),
-          subtitle: const Text('Letras a–h y números 1–8 junto al tablero'),
+          subtitle: const Text('Letras y números en las casillas'),
           value: settings.showCoordinates,
           onChanged: (v) => unawaited(settings.setShowCoordinates(v)),
         ),
-        const SizedBox(height: Space.sm),
+        const SizedBox(height: Space.xs),
         const _Label('Piezas'),
         _PieceGrid(
           catalog: scope.catalog,
@@ -272,14 +278,12 @@ class _Controls extends StatelessWidget {
         const _Section('Acerca de'),
         ListTile(
           contentPadding: EdgeInsets.zero,
+          minTileHeight: 48,
           leading: const AppIcon(AppIcons.info),
           title: const Text('Versión'),
           trailing: Text(
             appVersion,
-            style: text.bodyMedium?.copyWith(
-              color: scheme.onSurfaceVariant,
-              fontFeatures: tabularFigures,
-            ),
+            style: text.bodyMedium?.copyWith(color: scheme.onSurfaceVariant),
           ),
         ),
         const ListTile(
@@ -317,21 +321,17 @@ class _Section extends StatelessWidget {
     return Semantics(
       header: true,
       child: Padding(
-        padding: const EdgeInsets.only(
-          top: Space.xl + Space.sm,
-          bottom: Space.md,
-        ),
+        padding: const EdgeInsets.only(top: Space.lg, bottom: Space.sm),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              title,
-              style: theme.textTheme.titleMedium?.copyWith(
-                color: theme.colorScheme.primary,
-              ),
+            Text(title, style: theme.textTheme.titleLarge),
+            const SizedBox(height: Space.xs),
+            SizedBox(
+              height: 2,
+              width: double.infinity,
+              child: ColoredBox(color: context.app.rule),
             ),
-            const SizedBox(height: Space.sm),
-            const Divider(),
           ],
         ),
       ),
@@ -349,10 +349,10 @@ class _Label extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Padding(
-      padding: const EdgeInsets.only(bottom: Space.sm),
+      padding: const EdgeInsets.only(bottom: Space.xs),
       child: Text(
         label,
-        style: theme.textTheme.bodyMedium?.copyWith(
+        style: theme.textTheme.bodySmall?.copyWith(
           color: theme.colorScheme.onSurfaceVariant,
         ),
       ),
@@ -360,54 +360,47 @@ class _Label extends StatelessWidget {
   }
 }
 
-// ---------------------------------------------------------------------------------------------- stones
+// ----------------------------------------------------------------------------------------------- inks
 
 const Map<BoardStyle, String> _styleNames = {
-  BoardStyle.stone: 'Piedra',
   BoardStyle.flat: 'Liso',
+  BoardStyle.hatched: 'Rayado',
   BoardStyle.printed: 'Impreso',
 };
 
-class _StonePicker extends StatelessWidget {
-  const _StonePicker({required this.selectedId, required this.onSelected});
+/// The five inks in one row.
+class _InkPicker extends StatelessWidget {
+  const _InkPicker({required this.selectedId, required this.onSelected});
 
   final String selectedId;
   final ValueChanged<String> onSelected;
 
   @override
-  Widget build(BuildContext context) {
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final columns = constraints.maxWidth >= 440 ? 5 : 3;
-        final cell = constraints.maxWidth / columns;
-        return Wrap(
-          children: [
-            for (final stone in stones)
-              SizedBox(
-                width: cell,
-                child: _StoneSwatch(
-                  stone: stone,
-                  selected: stone.id == selectedId,
-                  onTap: () => onSelected(stone.id),
-                ),
-              ),
-          ],
-        );
-      },
-    );
-  }
+  Widget build(BuildContext context) => Row(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      for (final ink in boardInks)
+        Expanded(
+          child: _InkSwatch(
+            ink: ink,
+            selected: ink.id == selectedId,
+            onTap: () => onSelected(ink.id),
+          ),
+        ),
+    ],
+  );
 }
 
-/// A piece of the board in a stone (2 x 2 squares with the speckle) and its name. The chosen one has a green
-/// ring, a check and a bold name (never colour alone).
-class _StoneSwatch extends StatelessWidget {
-  const _StoneSwatch({
-    required this.stone,
+/// A piece of the board in an ink (2 x 2 squares) and its name. The chosen one has a ring, a check and a bold
+/// name (never colour alone).
+class _InkSwatch extends StatelessWidget {
+  const _InkSwatch({
+    required this.ink,
     required this.selected,
     required this.onTap,
   });
 
-  final Stone stone;
+  final BoardInk ink;
   final bool selected;
   final VoidCallback onTap;
 
@@ -415,12 +408,12 @@ class _StoneSwatch extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
-    const ring = 3.0, gap = 3.0, sample = 52.0;
+    const ring = 2.0, gap = 3.0, sample = 40.0;
     return Semantics(
       button: true,
       selected: selected,
       inMutuallyExclusiveGroup: true,
-      label: stone.name,
+      label: ink.name,
       excludeSemantics: true,
       onTap: onTap,
       child: InkWell(
@@ -429,10 +422,7 @@ class _StoneSwatch extends StatelessWidget {
         child: ConstrainedBox(
           constraints: const BoxConstraints(minHeight: minTarget),
           child: Padding(
-            padding: const EdgeInsets.symmetric(
-              vertical: Space.sm,
-              horizontal: Space.xs,
-            ),
+            padding: const EdgeInsets.symmetric(vertical: Space.xs),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -443,40 +433,44 @@ class _StoneSwatch extends StatelessWidget {
                       duration: Motion.of(context, Motion.fast),
                       padding: const EdgeInsets.all(gap),
                       decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(3),
+                        borderRadius: BorderRadius.circular(Corner.control),
                         border: Border.all(
-                          color: selected ? scheme.primary : Colors.transparent,
+                          color: selected
+                              ? scheme.onSurface
+                              : Colors.transparent,
                           width: ring,
                         ),
                       ),
-                      child: StoneSample(stone: stone, size: sample),
+                      child: InkSample(ink: ink, size: sample),
                     ),
                     if (selected)
                       Positioned(
-                        right: -4,
-                        top: -4,
+                        right: -5,
+                        top: -5,
                         child: DecoratedBox(
                           decoration: BoxDecoration(
                             color: scheme.primary,
-                            borderRadius: BorderRadius.circular(4),
+                            borderRadius: BorderRadius.circular(Corner.control),
                           ),
                           child: Padding(
-                            padding: const EdgeInsets.all(2),
-                            child: IconTheme(
-                              data: IconThemeData(color: scheme.onPrimary),
-                              child: const AppIcon(AppIcons.check, size: 16),
+                            padding: const EdgeInsets.all(1),
+                            child: AppIcon(
+                              AppIcons.check,
+                              size: 14,
+                              color: scheme.onPrimary,
                             ),
                           ),
                         ),
                       ),
                   ],
                 ),
-                const SizedBox(height: Space.xs),
+                const SizedBox(height: 2),
                 Text(
-                  stone.name,
+                  ink.name,
                   textAlign: TextAlign.center,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
+                  maxLines: 1,
+                  overflow: TextOverflow.fade,
+                  softWrap: false,
                   style: theme.textTheme.labelMedium?.copyWith(
                     color: scheme.onSurface,
                     fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
@@ -510,8 +504,8 @@ class _PieceGrid extends StatelessWidget {
   Widget build(BuildContext context) {
     return LayoutBuilder(
       builder: (context, constraints) {
-        const gap = Space.md;
-        final columns = constraints.maxWidth >= 520 ? 3 : 2;
+        const gap = Space.sm;
+        final columns = constraints.maxWidth >= 330 ? 3 : 2;
         final cell = (constraints.maxWidth - gap * (columns - 1)) / columns;
         return Wrap(
           spacing: gap,
@@ -576,34 +570,46 @@ class _PieceSetTile extends StatelessWidget {
         child: InkWell(
           onTap: onTap,
           child: Padding(
-            padding: const EdgeInsets.all(Space.md),
+            padding: const EdgeInsets.all(Space.sm),
             child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+                Stack(
+                  clipBehavior: Clip.none,
                   children: [
-                    SetPreview(setId: set.id, size: 88, style: boardStyle),
-                    const Spacer(),
+                    SetPreview(setId: set.id, size: 72, style: boardStyle),
                     if (selected)
-                      AppIcon(
-                        AppIcons.check,
-                        color: scheme.onSecondaryContainer,
-                        size: 22,
+                      Positioned(
+                        right: -4,
+                        top: -4,
+                        child: DecoratedBox(
+                          decoration: BoxDecoration(
+                            color: scheme.primary,
+                            borderRadius: BorderRadius.circular(Corner.control),
+                          ),
+                          child: Padding(
+                            padding: const EdgeInsets.all(1),
+                            child: AppIcon(
+                              AppIcons.check,
+                              color: scheme.onPrimary,
+                              size: 16,
+                            ),
+                          ),
+                        ),
                       ),
                   ],
                 ),
-                const SizedBox(height: Space.sm),
-                Text(
-                  set.name,
-                  style: theme.textTheme.titleSmall?.copyWith(color: fg),
-                ),
                 const SizedBox(height: Space.xs),
                 Text(
+                  set.name,
+                  textAlign: TextAlign.center,
+                  style: theme.textTheme.titleSmall?.copyWith(color: fg),
+                ),
+                Text(
                   set.author,
-                  maxLines: 2,
+                  textAlign: TextAlign.center,
+                  maxLines: 3,
                   overflow: TextOverflow.ellipsis,
-                  style: theme.textTheme.bodySmall?.copyWith(color: fgVariant),
+                  style: theme.textTheme.labelSmall?.copyWith(color: fgVariant),
                 ),
               ],
             ),

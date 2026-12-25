@@ -140,7 +140,14 @@ void main() {
         expect(find.text('Está vacía'), findsOneWidget);
         expect(find.byKey(const ValueKey('pick-0')), findsNothing);
         expect(find.text('Vacía'), findsNothing);
-        expect(find.byType(OutlinedButton), findsNothing);
+        expect(
+          find.descendant(
+            of: find.byType(BottomSheet),
+            matching: find.byType(OutlinedButton),
+          ),
+          findsNothing,
+          reason: 'the sheet (the export bar behind it has its own)',
+        );
         expect(
           find.ancestor(
             of: find.text('Está vacía'),

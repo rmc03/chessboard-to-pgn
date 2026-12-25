@@ -5,9 +5,9 @@
 // gesture layer, painter and loupe). This file is the page around them: app bar, bottom bar, zoom buttons,
 // keyboard focus, semantics.
 //
-// Plaza world: the picture lies on basalt (the same dark stage in both themes, like paper on a stone slab), the
-// bars are the shell green and the stone, the frame and its handles are park-bench green with a white casing
-// (visible on white paper and on dark print), and "Leer este tablero" is the plate of the screen.
+// The picture lies on a navy desk (the same dark stage in both themes, like a page on a table), the frame and its
+// handles are ballpoint blue with a white casing (visible on white paper and on dark print), and "Leer este
+// tablero" is the one filled button of the screen.
 import 'dart:ui' as ui;
 
 import 'package:flutter/rendering.dart' show RendererBinding;
@@ -19,7 +19,6 @@ import 'locate.dart';
 import 'ui/crop_canvas.dart';
 import 'ui/crop_controller.dart';
 import 'ui/icons.dart';
-import 'ui/plate.dart';
 import 'ui/theme.dart';
 import 'ui/tokens.dart';
 
@@ -139,7 +138,9 @@ class _CropPageState extends State<CropPage>
                       )
                     : c == null
                     ? Center(
-                        child: CircularProgressIndicator(color: app.onPlate),
+                        child: CircularProgressIndicator(
+                          color: BoardMarks.paper,
+                        ),
                       )
                     : _Stage(
                         controller: c,
@@ -149,9 +150,9 @@ class _CropPageState extends State<CropPage>
                           canvas: app.stage,
                           scrim: Theme.of(context).colorScheme.scrim
                               .withValues(alpha: 0.5),
-                          accent: app.plate,
-                          light: app.onPlate,
-                          dark: app.shell,
+                          accent: BoardMarks.doubtLamp,
+                          light: BoardMarks.paper,
+                          dark: BoardMarks.selection,
                         ),
                         showFocusRing:
                             _focus.hasFocus &&
@@ -180,7 +181,7 @@ class _Message extends StatelessWidget {
         text,
         textAlign: TextAlign.center,
         style: Theme.of(context).textTheme.bodyLarge
-            ?.copyWith(color: AppTheme.of(context).onPlate),
+            ?.copyWith(color: BoardMarks.paper),
       ),
     ),
   );
@@ -349,7 +350,7 @@ class _BottomBar extends StatelessWidget {
     // Mouse (or a wide window): wheel and buttons; touch: pinch and double tap.
     final mouse =
         wide || RendererBinding.instance.mouseTracker.mouseIsConnected;
-    final hintStyle = theme.textTheme.bodyMedium?.copyWith(
+    final hintStyle = theme.textTheme.bodySmall?.copyWith(
       color: scheme.onSurfaceVariant,
     );
     final hint = Column(
@@ -375,19 +376,19 @@ class _BottomBar extends StatelessWidget {
     );
     final accept = FilledButton(
       key: const ValueKey('crop-accept'),
-      style: plateButtonStyle(context),
       onPressed: onAccept,
       child: const Text('Leer este tablero'),
     );
     final gutter = Space.gutter(MediaQuery.sizeOf(context).width);
 
     return Material(
-      color: scheme.surfaceContainer,
+      color: scheme.surfaceContainerLow,
+      shape: Border(top: BorderSide(color: context.app.rule, width: 2)),
       child: SafeArea(
         top: false,
         minimum: const EdgeInsets.only(bottom: Space.sm),
         child: Padding(
-          padding: EdgeInsets.fromLTRB(gutter, Space.md, gutter, Space.xs),
+          padding: EdgeInsets.fromLTRB(gutter, Space.sm, gutter, 0),
           child: wide
               ? Row(
                   children: [

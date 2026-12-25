@@ -57,6 +57,7 @@ abstract final class AppIcons {
   static const AppIconData settings = HugeIcons.strokeRoundedSettings02;
   static const AppIconData addCapture = HugeIcons.strokeRoundedImageAdd02;
   static const AppIconData crop = HugeIcons.strokeRoundedCrop;
+  static const AppIconData original = HugeIcons.strokeRoundedView;
   static const AppIconData notes = HugeIcons.strokeRoundedPencilEdit02;
   static const AppIconData delete = HugeIcons.strokeRoundedDelete02;
   static const AppIconData deleteAll = HugeIcons.strokeRoundedDelete04;

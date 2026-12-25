@@ -6,7 +6,7 @@ import 'package:chessboard_pgn/src/ui/capture_thumb.dart';
 import 'package:chessboard_pgn/src/ui/color_math.dart';
 import 'package:chessboard_pgn/src/ui/diagram_block.dart';
 import 'package:chessboard_pgn/src/ui/export_bar.dart';
-import 'package:chessboard_pgn/src/ui/plate.dart';
+import 'package:chessboard_pgn/src/ui/tokens.dart';
 import 'package:chessboard_pgn/src/pipeline.dart';
 import 'package:chessboard_pgn/src/session.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -107,15 +107,19 @@ void main() {
       },
     );
 
-    testWidgets('the castling chips have a caption', (tester) async {
+    testWidgets('the castling chips follow their name on one line', (
+      tester,
+    ) async {
       await _home(tester, [board(castlingCheck)]);
-      expect(find.text('Enroques permitidos'), findsOneWidget);
-      final caption = tester.getRect(find.text('Enroques permitidos'));
-      final chip = tester.getRect(find.byType(FilterChip).first);
-      expect(caption.bottom, lessThanOrEqualTo(chip.top));
-      final style = tester
-          .widget<Text>(find.text('Enroques permitidos'))
-          .style!;
+      expect(find.text('Enroques'), findsOneWidget);
+      final caption = tester.getRect(find.text('Enroques'));
+      final chips = [
+        for (final s in ['K', 'Q', 'k', 'q'])
+          tester.getRect(find.byKey(ValueKey('castling-$s'))),
+      ];
+      expect(caption.right, lessThanOrEqualTo(chips.first.left));
+      expect(caption.center.dy, closeTo(chips.first.center.dy, 4));
+      final style = tester.widget<Text>(find.text('Enroques')).style!;
       expect(
         style.fontSize,
         Theme.of(tester.element(find.byType(DiagramBlock)))
@@ -127,7 +131,7 @@ void main() {
 
     testWidgets('no chips, no caption', (tester) async {
       await _home(tester, [board(endgame)]);
-      expect(find.text('Enroques permitidos'), findsNothing);
+      expect(find.text('Enroques'), findsNothing);
     });
   });
 
@@ -253,7 +257,7 @@ void main() {
     }
 
     testWidgets(
-      'on a phone with the export bar nothing floats: "Añadir captura" is a 48 dp plate button at the end of the bar',
+      'on a phone with the export bar nothing floats: "Añadir captura" is a 48 dp filled button at the end of the bar',
       (tester) async {
         await long(tester, size: const Size(412, 700));
         expect(find.byType(FloatingActionButton), findsNothing);
@@ -262,10 +266,17 @@ void main() {
         expect(tester.getSize(add), const Size(48, 48));
         expect(find.byTooltip('Añadir captura'), findsOneWidget);
         final style = tester.widget<IconButton>(add).style!;
+        final scheme = Theme.of(tester.element(add)).colorScheme;
         expect(
-          style.shape!.resolve(const {}),
-          isA<PlateBorder>(),
-          reason: 'the shape of the FAB, so it reads as one family',
+          style.backgroundColor!.resolve(const {}),
+          scheme.primary,
+          reason: 'filled like the FAB, so it reads as one family',
+        );
+        final shape = Theme.of(tester.element(add)).iconButtonTheme.style!.shape!
+            .resolve(const {});
+        expect(
+          (shape! as RoundedRectangleBorder).borderRadius,
+          BorderRadius.circular(Corner.control),
         );
         // at the end of the bar, on the row of the exports
         final copy = tester.getRect(find.byKey(const ValueKey('share-all')));
@@ -326,7 +337,7 @@ void main() {
         expect(find.byType(FloatingActionButton), findsOneWidget);
         expect(find.text('Añadir captura'), findsOneWidget);
         expect(find.byType(DiagramSkeleton), findsWidgets);
-        // finish: the bar arrives and the FAB moves into it as the plate button
+        // finish: the bar arrives and the FAB moves into it as the filled button
         for (final c in gate.boards) {
           c.complete();
         }
@@ -413,7 +424,7 @@ void main() {
     }
 
     testWidgets(
-      'scrolled to the end, the last FEN copy button is clear of the FAB and the bar',
+      'scrolled to the end, the last row of actions is clear of the FAB and the bar',
       (tester) async {
         await long(tester, size: const Size(412, 780), boards: 4);
         await tester.fling(
@@ -422,7 +433,7 @@ void main() {
           6000,
         );
         await tester.pumpAndSettle();
-        final last = find.byTooltip('Copiar FEN').last;
+        final last = find.byKey(const ValueKey('lichess')).last;
         expect(last.hitTestable(), findsOneWidget);
         expect(find.byType(FloatingActionButton), findsNothing);
         // the clear-all button is reachable below it
@@ -442,7 +453,10 @@ void main() {
         6000,
       );
       await tester.pumpAndSettle();
-      expect(find.byTooltip('Copiar FEN').last.hitTestable(), findsOneWidget);
+      expect(
+        find.byKey(const ValueKey('lichess')).last.hitTestable(),
+        findsOneWidget,
+      );
       expect(
         find.byKey(const ValueKey('clear-all')).hitTestable(),
         findsOneWidget,
@@ -517,11 +531,13 @@ void main() {
         'Ajustes',
         'Recortar otro tablero a mano',
         'Quitar captura',
-        'Ajustar recorte',
+        'Ver el original de la captura',
         'Ver desde las negras',
+        'Ajustar recorte',
+        'Añadir jugadas y texto',
         'Compartir o copiar PGN',
+        'Analizar en Lichess',
         'Quitar diagrama',
-        'Copiar FEN',
       ]) {
         final node = tester.getSemantics(find.byTooltip(label).first);
         final data = node.getSemanticsData();
