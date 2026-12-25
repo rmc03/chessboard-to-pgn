@@ -240,6 +240,22 @@ def _is_board(img: np.ndarray, gray: np.ndarray, box: Box) -> bool:
     return _board_like(to_gray(crop), inner)
 
 
+def grid_of_frame(img: np.ndarray, frame: Box) -> Box:
+    """The grid of a board framed at `frame` (one of find_boards, in the coordinates of `img`).
+
+    find_board refines the frame, but on enlarged screenshots it can lock onto the padded crop or onto a
+    harmonic of the grid. When the frame is itself the board (it alternates like one), a result that leaves
+    the frame, is not square or is much smaller than it is replaced by the frame.
+    """
+    box = find_board(img)
+    side = frame[2] - frame[0]
+    w, h = box[2] - box[0], box[3] - box[1]
+    t = 0.02 * side
+    agrees = (box[0] >= frame[0] - t and box[1] >= frame[1] - t and box[2] <= frame[2] + t
+              and box[3] <= frame[3] + t and abs(w - h) <= 0.04 * max(w, h) and w >= 0.86 * side)
+    return frame if not agrees and _board_like(to_gray(img), frame) else box
+
+
 def _find_boards(img: np.ndarray, min_frac: float, ink_delta: float) -> list[Box]:
     gray = to_gray(img)
     h, w = gray.shape

@@ -3,8 +3,9 @@ import random
 import cv2
 import numpy as np
 
+from chessdiag import locate
 from chessdiag.book import CELL, BookPool, render_book_board
-from chessdiag.locate import find_board, find_boards
+from chessdiag.locate import find_board, find_boards, grid_of_frame
 from chessdiag.squares import covered_squares
 from chessdiag.synth import random_grid
 
@@ -85,3 +86,14 @@ def test_covered_squares_says_nothing_about_a_coloured_board():
     green[..., 2] //= 2
     cv2.rectangle(green, (250, 355), (399, 399), (40, 40, 220), -1)
     assert covered_squares(green, (0, 0, 400, 400)) == []
+
+
+def test_grid_of_frame_replaces_a_snap_that_contradicts_the_frame(monkeypatch):
+    img = np.full((460, 460, 3), 255, np.uint8)
+    img[30:430, 30:430] = _board()[..., None]
+    frame = (30.0, 30.0, 430.0, 430.0)
+    assert max(abs(v - e) for v, e in zip(grid_of_frame(img, frame), frame)) <= 6
+    # leaves the frame, not square, a harmonic of the grid: each is replaced by the frame
+    for bad in ((0.0, 30.0, 460.0, 430.0), (30.0, 30.0, 430.0, 380.0), (60.0, 60.0, 390.0, 390.0)):
+        monkeypatch.setattr(locate, "find_board", lambda _, b=bad: b)
+        assert grid_of_frame(img, frame) == frame

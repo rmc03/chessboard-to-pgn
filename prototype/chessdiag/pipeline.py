@@ -31,14 +31,14 @@ def recognize(img: np.ndarray, predictor: Callable[[np.ndarray], np.ndarray], bo
 
 def recognize_page(img: np.ndarray, predictor: Callable[[np.ndarray], np.ndarray]) -> list[Recognition]:
     """Every complete framed diagram on a page/screenshot, in reading order."""
-    from .locate import find_boards
+    from .locate import find_boards, grid_of_frame
 
     results = []
     for x0, y0, x1, y1 in find_boards(img):
         pad = int(0.04 * (x1 - x0))
         ox, oy = max(0, int(x0) - pad), max(0, int(y0) - pad)
         crop = img[oy:int(y1) + pad, ox:int(x1) + pad]
-        rec = recognize(crop, predictor)
+        rec = recognize(crop, predictor, grid_of_frame(crop, (x0 - ox, y0 - oy, x1 - ox, y1 - oy)))
         bx0, by0, bx1, by1 = rec.box
         rec.box = (bx0 + ox, by0 + oy, bx1 + ox, by1 + oy)  # back to page coordinates
         results.append(rec)

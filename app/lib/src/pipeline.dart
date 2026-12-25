@@ -222,7 +222,7 @@ PreparedImage prepareImage(Uint8List imageBytes) {
     final ox = math.max(0, b.x0.toInt() - pad),
         oy = math.max(0, b.y0.toInt() - pad);
     final crop = rgb.crop(ox, oy, b.x1.toInt() + pad, b.y1.toInt() + pad);
-    final local = findBoard(crop);
+    final local = gridOfFrame(crop, Box(b.x0 - ox, b.y0 - oy, b.x1 - ox, b.y1 - oy));
     final box = Box(local.x0 + ox, local.y0 + oy, local.x1 + ox, local.y1 + oy);
     prepared.add(
       PreparedBoard(

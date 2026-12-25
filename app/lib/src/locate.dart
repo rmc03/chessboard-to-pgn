@@ -395,6 +395,24 @@ bool _isBoard(Rgb img, Gray gray, Box box) {
   return _boardLike(crop.toGray(), inner);
 }
 
+/// The grid of a board framed at [frame] (one of [findBoards], in the coordinates of [img]).
+///
+/// [findBoard] refines the frame, but on enlarged screenshots it can lock onto the padded crop or onto a harmonic
+/// of the grid. When the frame is itself the board (it alternates like one), a result that leaves the frame, is not
+/// square or is much smaller than it is replaced by the frame. Port of grid_of_frame in locate.py.
+Box gridOfFrame(Rgb img, Box frame) {
+  final box = findBoard(img);
+  final side = frame.width, w = box.width, h = box.height, t = 0.02 * side;
+  final agrees =
+      box.x0 >= frame.x0 - t &&
+      box.y0 >= frame.y0 - t &&
+      box.x1 <= frame.x1 + t &&
+      box.y1 <= frame.y1 + t &&
+      (w - h).abs() <= 0.04 * math.max(w, h) &&
+      w >= 0.86 * side;
+  return !agrees && _boardLike(img.toGray(), frame) ? frame : box;
+}
+
 List<Box> _findBoards(Rgb img, double minFrac, double inkDelta) {
   final gray = img.toGray();
   final w = gray.w, h = gray.h;
