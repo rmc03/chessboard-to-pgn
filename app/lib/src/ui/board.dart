@@ -508,6 +508,8 @@ class _BoardPainter extends CustomPainter {
         );
       }
     }
+    // under the pieces: a letter never covers one
+    if (layout.coordinates) _paintCoordinates(canvas, cell);
 
     for (var i = 0; i < 64; i++) {
       final cls = grid[_squareAt(i)];
@@ -524,7 +526,6 @@ class _BoardPainter extends CustomPainter {
       if (doubts[sq]) _paintDoubt(canvas, rect, cell, ringed: isSelected);
       if (sq == cursor) _paintCursor(canvas, rect);
     }
-    if (layout.coordinates) _paintCoordinates(canvas, cell);
   }
 
   /// Ranks in the top left corner of the left column, files in the bottom right corner of the bottom row, in the
